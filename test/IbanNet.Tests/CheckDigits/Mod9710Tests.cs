@@ -1,4 +1,6 @@
-﻿namespace IbanNet.CheckDigits;
+﻿using System.Globalization;
+
+namespace IbanNet.CheckDigits;
 
 public sealed class Mod9710Tests
 {
@@ -41,7 +43,12 @@ public sealed class Mod9710Tests
         this.Invoking(_ => Mod9710.Compute(value.ToCharArray()))
             .Should()
             .Throw<InvalidTokenException>()
-            .WithMessage($"Expected alphanumeric character at position {errorPos}, but found '@'.");
+            .WithMessage(string.Format(
+                CultureInfo.CurrentCulture,
+                Resources.InvalidTokenException_Expected_alphanumeric_character_at_position_0_but_found_1,
+                errorPos,
+                '@'
+            ));
     }
 
 #if !USE_SPANS

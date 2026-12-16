@@ -1,4 +1,5 @@
-﻿using IbanNet.Registry.Patterns;
+﻿using System.Globalization;
+using IbanNet.Registry.Patterns;
 using Xunit.Abstractions;
 
 namespace IbanNet.Registry;
@@ -57,7 +58,11 @@ public class IbanGeneratorTests
             // Assert
             act.Should()
                 .Throw<ArgumentException>()
-                .WithMessage("*is not registered*")
+                .WithMessage(string.Format(
+                    CultureInfo.CurrentCulture,
+                    Resources.ArgumentException_The_country_code_0_is_not_registered,
+                    countryCode
+                ) + "*")
                 .WithParameterName(nameof(countryCode))
                 .Which.Should().BeOfType<ArgumentException>();
         }

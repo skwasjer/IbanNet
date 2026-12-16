@@ -1,4 +1,5 @@
-﻿using IbanNet.Registry;
+﻿using System.Globalization;
+using IbanNet.Registry;
 using IbanNet.Registry.Patterns;
 
 namespace IbanNet.Builders;
@@ -27,8 +28,6 @@ public class BankAccountBuilderTests
     [InlineData(typeof(IbanBuilder))]
     public void Given_country_is_not_set_when_building_it_should_throw(Type builderType)
     {
-        string exSource = builderType.Name.Substring(0, 4).ToUpperInvariant();
-
         IBankAccountBuilder builder = CreateBuilder(builderType);
 
         // Act
@@ -37,9 +36,9 @@ public class BankAccountBuilderTests
         // Assert
         act.Should()
             .Throw<BankAccountBuilderException>()
-            .WithMessage($"The {exSource} cannot be built.")
+            .WithMessage(GetExpectedBuilderErrorMessage(builderType))
             .WithInnerException<InvalidOperationException>()
-            .WithMessage("The country is required.");
+            .WithMessage(Resources.Exception_Builder_The_country_is_required);
     }
 
     [Theory]
@@ -47,8 +46,6 @@ public class BankAccountBuilderTests
     [InlineData(typeof(IbanBuilder))]
     public void Given_country_does_not_have_bban_pattern_when_building_it_should_throw(Type builderType)
     {
-        string exSource = builderType.Name.Substring(0, 4).ToUpperInvariant();
-
         IBankAccountBuilder builder = CreateBuilder(builderType)
             .WithCountry(new IbanCountry("XX"));
 
@@ -58,9 +55,9 @@ public class BankAccountBuilderTests
         // Assert
         act.Should()
             .Throw<BankAccountBuilderException>()
-            .WithMessage($"The {exSource} cannot be built.")
+            .WithMessage(GetExpectedBuilderErrorMessage(builderType))
             .WithInnerException<InvalidOperationException>()
-            .WithMessage("The country 'XX' does not define a BBAN pattern.");
+            .WithMessage(string.Format(CultureInfo.CurrentCulture, Resources.Exception_The_country_0_does_not_define_a_BBAN_pattern, "XX"));
     }
 
     [Theory]
@@ -68,8 +65,6 @@ public class BankAccountBuilderTests
     [InlineData(typeof(IbanBuilder), true)]
     public void Given_country_does_not_have_iban_pattern_when_building_it_should_throw(Type builderType, bool shouldThrow)
     {
-        string exSource = builderType.Name.Substring(0, 4).ToUpperInvariant();
-
         IBankAccountBuilder builder = CreateBuilder(builderType)
             .WithCountry(new IbanCountry("XX")
             {
@@ -86,9 +81,9 @@ public class BankAccountBuilderTests
         {
             act.Should()
                 .Throw<BankAccountBuilderException>()
-                .WithMessage($"The {exSource} cannot be built.")
+                .WithMessage(GetExpectedBuilderErrorMessage(builderType))
                 .WithInnerException<InvalidOperationException>()
-                .WithMessage("The country 'XX' does not define a IBAN pattern.");
+                .WithMessage(string.Format(CultureInfo.CurrentCulture, Resources.Exception_The_country_0_does_not_define_a_IBAN_pattern, "XX"));
         }
         else
         {
@@ -141,8 +136,6 @@ public class BankAccountBuilderTests
         Action<IBankAccountBuilder, string, bool> @delegate
     )
     {
-        string exSource = builderType.Name.Substring(0, 4).ToUpperInvariant();
-
         IBankAccountBuilder builder = CreateBuilder(builderType)
             .WithCountry("GB", IbanRegistry.Default);
         @delegate(builder, "1", false);
@@ -153,9 +146,9 @@ public class BankAccountBuilderTests
         // Assert
         act.Should()
             .Throw<BankAccountBuilderException>()
-            .WithMessage($"The {exSource} cannot be built.")
+            .WithMessage(GetExpectedBuilderErrorMessage(builderType))
             .WithInnerException<InvalidOperationException>()
-            .WithMessage("The value '1' does not have the correct length of *.");
+            .WithMessage(string.Format(CultureInfo.CurrentCulture, Resources.Exception_Builder_The_value_0_does_not_have_the_correct_length_of_1, "1", "*"));
     }
 
     [Theory]
@@ -188,8 +181,6 @@ public class BankAccountBuilderTests
         Action<IBankAccountBuilder, string, bool> @delegate
     )
     {
-        string exSource = builderType.Name.Substring(0, 4).ToUpperInvariant();
-
         IBankAccountBuilder builder = CreateBuilder(builderType)
             .WithCountry("GB", IbanRegistry.Default);
         @delegate(builder, new string('0', 100), false);
@@ -200,9 +191,9 @@ public class BankAccountBuilderTests
         // Assert
         act.Should()
             .Throw<BankAccountBuilderException>()
-            .WithMessage($"The {exSource} cannot be built.")
+            .WithMessage(GetExpectedBuilderErrorMessage(builderType))
             .WithInnerException<InvalidOperationException>()
-            .WithMessage("The value '*' does not have the correct length of *.");
+            .WithMessage(string.Format(CultureInfo.CurrentCulture, Resources.Exception_Builder_The_value_0_does_not_have_the_correct_length_of_1, "*", "*"));
     }
 
     [Theory]
@@ -210,8 +201,6 @@ public class BankAccountBuilderTests
     [InlineData(typeof(IbanBuilder))]
     public void Given_country_does_not_support_branchIdentifier_when_building_it_should_throw(Type builderType)
     {
-        string exSource = builderType.Name.Substring(0, 4).ToUpperInvariant();
-
         IBankAccountBuilder builder = CreateBuilder(builderType)
             .WithCountry("NL", IbanRegistry.Default)
             .WithBranchIdentifier("123");
@@ -222,14 +211,23 @@ public class BankAccountBuilderTests
         // Assert
         act.Should()
             .Throw<BankAccountBuilderException>()
-            .WithMessage($"The {exSource} cannot be built.")
+            .WithMessage(GetExpectedBuilderErrorMessage(builderType))
             .WithInnerException<InvalidOperationException>()
-            .WithMessage("A value for 'Branch' is not supported for country code NL.");
+            .WithMessage(string.Format(CultureInfo.CurrentCulture, Resources.Exception_Builder_A_value_for_0_is_not_supported_for_country_code_1, nameof(IbanCountry.Branch), "NL"));
     }
 
     private static IBankAccountBuilder CreateBuilder(Type builderType)
     {
         return (IBankAccountBuilder)Activator.CreateInstance(builderType)!;
+    }
+
+    private static string GetExpectedBuilderErrorMessage(Type builderType)
+    {
+        return builderType == typeof(BbanBuilder)
+            ? Resources.Exception_Builder_The_BBAN_cannot_be_built
+            : builderType == typeof(IbanBuilder)
+                ? Resources.Exception_Builder_The_IBAN_cannot_be_built
+                : throw new ArgumentOutOfRangeException(nameof(builderType), builderType, null);
     }
 
     public static IEnumerable<object[]> BuilderMethodTestCases()
