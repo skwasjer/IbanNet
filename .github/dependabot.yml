@@ -24,3 +24,6 @@ updates:
       git-tools:
         patterns:
           - gittools/actions/*
+      codeql:
+        patterns:
+          - github/codeql-action/*
