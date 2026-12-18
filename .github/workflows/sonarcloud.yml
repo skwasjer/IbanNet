@@ -6,6 +6,11 @@ on:
     branches:
       - main
   pull_request:
+  workflow_run:
+    workflows:
+      - pr
+    types:
+      - completed
 
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
@@ -18,14 +23,56 @@ env:
 
 jobs:
   authorize:
+    name: Authorize and validate
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork != true) ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.head_repository.full_name &&
+       github.event.workflow_run.head_repository.full_name != github.repository)
     runs-on: ubuntu-latest
-    # Forks require manual approval to run.
-    environment: ${{ github.event.pull_request.head.repo.fork && 'external' || 'internal' }}
+    environment:
+      name: ${{ github.event_name == 'workflow_run' && 'external' || 'internal' }}
+    outputs:
+      source_repository: ${{ steps.validate-metadata.outputs.head_repository || github.repository }}
+      source_sha: ${{ steps.validate-metadata.outputs.head_sha || github.event.pull_request.head.sha || github.sha }}
+      pull_request_number: ${{ steps.validate-metadata.outputs.pr_number || github.event.pull_request.number }}
+      pull_request_branch: ${{ steps.validate-metadata.outputs.head_ref || github.event.pull_request.head.ref }}
+      pull_request_base: ${{ steps.validate-metadata.outputs.base_ref || github.event.pull_request.base.ref }}
+      pull_request_sha: ${{ steps.validate-metadata.outputs.head_sha || github.event.pull_request.head.sha }}
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
     steps:
-      - run: echo ✓
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'workflow_run'
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
 
-  analysis:
+      - name: Validate source run and PR metadata
+        id: validate-metadata
+        if: github.event_name == 'workflow_run'
+        uses: ./.github/actions/validate-pr-metadata
+        with:
+          repository: ${{ github.repository }}
+          artifact-directory: ${{ runner.temp }}/pr-metadata-input
+          run-id: ${{ github.event.workflow_run.id }}
+          workflow-id: ${{ github.event.workflow_run.workflow_id }}
+          event-name: ${{ github.event.workflow_run.event }}
+          event-conclusion: ${{ github.event.workflow_run.conclusion }}
+          event-head-repository: ${{ github.event.workflow_run.head_repository.full_name }}
+          event-head-branch: ${{ github.event.workflow_run.head_branch }}
+          event-head-sha: ${{ github.event.workflow_run.head_sha }}
+
+  sonar-analysis:
+    name: SonarCloud analysis
     needs: authorize
+    if: needs.authorize.result == 'success'
     runs-on: windows-latest
     permissions:
       contents: read
@@ -44,11 +91,17 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.ref }}
-          fetch-depth: 0
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
 
-      - name: Install Sonar scanner
-        run: dotnet tool install --global dotnet-sonarscanner
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ needs.authorize.outputs.source_repository }}
+          ref: ${{ needs.authorize.outputs.source_sha }}
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Install Coverlet
         shell: pwsh
@@ -59,25 +112,11 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
-      - name: SonarCloud PR config
-        if: github.event_name == 'pull_request'
-        run: |
-          echo "SONAR_PR_ARGS=\
-          /d:sonar.pullrequest.key=${{ github.event.pull_request.number }} \
-          /d:sonar.pullrequest.branch=${{ github.event.pull_request.head.ref }} \
-          /d:sonar.pullrequest.base=${{ github.event.pull_request.base.ref }} \
-          /d:sonar.scm.revision=${{ github.event.pull_request.head.sha }}" >> $GITHUB_ENV
-
-      - name: Sonar Cloud login (OIDC → temp API key)
-        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
-        id: login
-
-      - name: Analyze with SonarCloud
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          dotnet sonarscanner begin /k:"${{ steps.login.outputs.project-key }}" /o:"${{ steps.login.outputs.organization }}" /d:sonar.host.url=https://sonarcloud.io /d:sonar.cs.opencover.reportsPaths="**/*opencover.xml" /d:sonar.scanner.skipJreProvisioning=true $SONAR_PR_ARGS
-
-          dotnet test -c Release /p:CollectCoverage=true /p:CoverletOutputFormat=opencover /p:ExcludeByFile="test/**/*.cs" /p:VerifyPublicApi=false -- xUnit.AppDomain=denied
-
-          dotnet sonarscanner end
+      - name: Run SonarCloud analysis
+        uses: ./.github/actions/sonar-analysis
+        with:
+          working-directory: source
+          pull-request-number: ${{ needs.authorize.outputs.pull_request_number }}
+          pull-request-branch: ${{ needs.authorize.outputs.pull_request_branch }}
+          pull-request-base: ${{ needs.authorize.outputs.pull_request_base }}
+          pull-request-sha: ${{ needs.authorize.outputs.pull_request_sha }}
