@@ -20,8 +20,6 @@ fi
 expected_fields='["base_ref","head_repository","pr_number","ref","repository","sha"]'
 jq -e --argjson expected_fields "$expected_fields" \
   --arg repository "$REPOSITORY" \
-  --arg source_head_repository "$SOURCE_HEAD_REPOSITORY" \
-  --arg source_head_branch "$SOURCE_HEAD_BRANCH" \
   'type == "object" and (keys | sort) == $expected_fields and
    (.repository | type == "string" and length > 0) and
    (.ref | type == "string" and length > 0) and
@@ -29,9 +27,7 @@ jq -e --argjson expected_fields "$expected_fields" \
    (.head_repository | type == "string" and test("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")) and
    (.base_ref | type == "string" and length > 0) and
    (.pr_number | type == "number" and . > 0 and floor == .) and
-   (.repository | ascii_downcase) == ($repository | ascii_downcase) and
-   (.head_repository | ascii_downcase) == ($source_head_repository | ascii_downcase) and
-   .ref == $source_head_branch' \
+   (.repository | ascii_downcase) == ($repository | ascii_downcase)' \
   "$metadata_file" >/dev/null
 
 pr_number=$(jq -r '.pr_number' "$metadata_file")

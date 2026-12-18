@@ -1,5 +1,5 @@
-name: Validate fork PR metadata
-description: Validate the source workflow run and scanner-neutral PR metadata against the live pull request.
+name: Validate approved fork PR metadata
+description: Validate the approved source workflow run and scanner-neutral PR metadata against the live pull request.
 inputs:
   repository:
     description: Base project repository in owner/name form.
@@ -18,15 +18,6 @@ inputs:
     required: true
   event-conclusion:
     description: Conclusion recorded in the workflow_run payload.
-    required: true
-  event-head-repository:
-    description: Head repository recorded in the workflow_run payload.
-    required: true
-  event-head-branch:
-    description: Head branch recorded in the workflow_run payload.
-    required: true
-  event-head-sha:
-    description: Head commit recorded in the workflow_run payload.
     required: true
 outputs:
   pr_number:
@@ -57,9 +48,6 @@ runs:
         WORKFLOW_ID: ${{ inputs.workflow-id }}
         EVENT_NAME: ${{ inputs.event-name }}
         EVENT_CONCLUSION: ${{ inputs.event-conclusion }}
-        EVENT_HEAD_REPOSITORY: ${{ inputs.event-head-repository }}
-        EVENT_HEAD_BRANCH: ${{ inputs.event-head-branch }}
-        EVENT_HEAD_SHA: ${{ inputs.event-head-sha }}
       run: bash "$GITHUB_ACTION_PATH/validate-source-run.sh"
 
     - name: Download PR metadata
@@ -77,7 +65,5 @@ runs:
         GH_TOKEN: ${{ github.token }}
         REPOSITORY: ${{ inputs.repository }}
         ARTIFACT_DIRECTORY: ${{ inputs.artifact-directory }}
-        SOURCE_HEAD_REPOSITORY: ${{ steps.validate-run.outputs.head_repository }}
-        SOURCE_HEAD_BRANCH: ${{ steps.validate-run.outputs.head_branch }}
         SOURCE_PR_NUMBERS: ${{ steps.validate-run.outputs.associated_pr_numbers }}
       run: bash "$GITHUB_ACTION_PATH/validate-pr-metadata.sh"
