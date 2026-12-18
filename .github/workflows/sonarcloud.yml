@@ -126,6 +126,7 @@ jobs:
 
       - name: Install Coverlet
         shell: pwsh
+        working-directory: source
         run: |
           $testProjects = Get-ChildItem -Path test -Filter "*Tests.csproj" -Recurse
           foreach ($project in $testProjects) {
