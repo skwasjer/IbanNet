@@ -1,14 +1,16 @@
 name: pr
-# Emits scanner-neutral metadata for fork PRs, which sonarcloud.yml validates and consumes after workflow_run approval.
+# Requests PR-associated approval, then emits scanner-neutral metadata for sonarcloud.yml to validate and consume.
 permissions: {}
 
 on:
-  pull_request:
+  pull_request_target:
 
 jobs:
   metadata:
+    name: Approve and prepare fork PR metadata
     if: github.event.pull_request.head.repo.fork == true
     runs-on: ubuntu-latest
+    environment: external
     steps:
       - name: Save PR metadata
         shell: bash
