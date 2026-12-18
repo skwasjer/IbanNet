@@ -35,10 +35,13 @@ jq -e \
 jq -e \
   '.path == ".github/workflows/pr.yml" and .name == "pr" and .state == "active"' \
   <<< "$workflow" >/dev/null
-jq -e \
-  '(.approvals | type == "array") and
-   any(.approvals[]; .state == "approved" and any(.environments[]?; .name == "external"))' \
-  <<< "$approvals" >/dev/null
+if ! jq -e \
+  'type == "array" and
+   any(.[]; .state == "approved" and any(.environments[]?; .name == "external"))' \
+  <<< "$approvals" >/dev/null; then
+  echo "The source workflow run does not have an approved external environment deployment." >&2
+  exit 1
+fi
 
 associated_pr_numbers=$(jq -r '[.pull_requests[]?.number // empty] | map(tostring) | join(",")' <<< "$workflow_run")
 printf 'associated_pr_numbers=%s\n' "$associated_pr_numbers" >> "$GITHUB_OUTPUT"
