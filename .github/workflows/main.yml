@@ -11,15 +11,14 @@ name: pipeline
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   DOTNET_NOLOGO: true
-  # Downgrade to 403 and 24.04 due to: https://github.com/microsoft/vstest/pull/16158
   dotnet-version: |
-    10.0.403
+    10.0.x
     9.0.x
     8.0.x
 
 jobs:
   determine-version:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     env:
       IGNORE_NORMALISATION_GIT_HEAD_MOVE: 1
       GITVERSION: '6.5.x'
@@ -55,7 +54,7 @@ jobs:
     needs:
       - determine-version
     name: build (v${{ needs.determine-version.outputs.version }})
-    runs-on: ubuntu-24.04
+    runs-on: windows-latest
     env:
       msbuild-version-args: /p:Version="${{ needs.determine-version.outputs.version }}" /p:PackageVersion="${{ needs.determine-version.outputs.package-version }}" /p:AssemblyVersion="${{ needs.determine-version.outputs.assembly-version }}" /p:FileVersion="${{ needs.determine-version.outputs.file-version }}" /p:InformationalVersion="${{ needs.determine-version.outputs.informational-version }}"
     outputs:
@@ -103,7 +102,7 @@ jobs:
     strategy:
       matrix:
         os:
-          - ubuntu-24.04
+          - ubuntu-latest
           - windows-latest
           - macos-latest
       fail-fast: false
@@ -113,20 +112,6 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: ${{ env.dotnet-version }}
-
-      # Install Mono
-      - name: Install Mono (Ubuntu)
-        run: |
-          sudo apt install ca-certificates gnupg
-          sudo gpg --homedir /tmp --no-default-keyring --keyring gnupg-ring:/usr/share/keyrings/mono-official-archive-keyring.gpg --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys 3FA7E0328081BFF6A14DA29AA6A19B38D3D831EF
-          sudo chmod +r /usr/share/keyrings/mono-official-archive-keyring.gpg
-          echo "deb [signed-by=/usr/share/keyrings/mono-official-archive-keyring.gpg] https://download.mono-project.com/repo/ubuntu stable-focal main" | sudo tee /etc/apt/sources.list.d/mono-official-stable.list
-          sudo apt update
-          sudo apt install mono-complete
-        if: matrix.os == 'ubuntu-24.04'
-      - name: Install Mono (Mac)
-        run: brew install mono
-        if: matrix.os == 'macos-latest'
 
       # Checkout
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -141,15 +126,15 @@ jobs:
 
       # Run all tests
       - run: dotnet test --no-restore --no-build -c Release -- xUnit.AppDomain=denied
-        if: matrix.os == 'ubuntu-24.04'
+        if: matrix.os == 'windows-latest'
       - run: dotnet test --no-restore --no-build -c Release --filter Category!=PublicApi -- xUnit.AppDomain=denied
-        if: matrix.os != 'ubuntu-24.04'
+        if: matrix.os != 'windows-latest'
 
   pack:
     needs:
       - determine-version
       - build
-    runs-on: ubuntu-24.04
+    runs-on: windows-latest
     steps:
       # Setup
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
@@ -200,7 +185,7 @@ jobs:
     environment: production
     permissions:
       id-token: write
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       # Restore release artifacts
       - name: Download release artifact

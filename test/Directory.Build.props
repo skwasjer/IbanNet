@@ -1,0 +1,12 @@
+<Project>
+
+  <!-- Import parent configuration FIRST -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+    <!-- .NET Framework tests can only be run on Windows. -->
+    <IncludeNetFrameworkTests Condition="'$(IncludeNetFrameworkTests)' == '' and $([MSBuild]::IsOSPlatform('Windows'))">true</IncludeNetFrameworkTests>
+    <IncludeNetFrameworkTests Condition="'$(IncludeNetFrameworkTests)' == '' and !$([MSBuild]::IsOSPlatform('Windows'))">false</IncludeNetFrameworkTests>
+  </PropertyGroup>
+
+</Project>
