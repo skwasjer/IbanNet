@@ -62,15 +62,6 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
-      - name: SonarCloud PR config
-        if: github.event_name == 'pull_request_target'
-        run: |
-          echo "SONAR_PR_ARGS=\
-          /d:sonar.pullrequest.key=${{ github.event.pull_request.number }} \
-          /d:sonar.pullrequest.branch=${{ github.event.pull_request.head.ref }} \
-          /d:sonar.pullrequest.base=${{ github.event.pull_request.base.ref }} \
-          /d:sonar.scm.revision=${{ github.event.pull_request.head.sha }}" >> $GITHUB_ENV
-
       - name: Sonar Cloud login (OIDC → temp API key)
         uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
         id: sonar-auth
@@ -82,8 +73,29 @@ jobs:
           SONAR_TOKEN: ${{ steps.sonar-auth.outputs.sonar-token }}
           SONAR_PROJECT_KEY: ${{ steps.sonar-auth.outputs.project-key }}
           SONAR_ORGANIZATION: ${{ steps.sonar-auth.outputs.organization }}
+          SONAR_PR_NUMBER: ${{ github.event.pull_request.number }}
+          SONAR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          SONAR_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          SONAR_SHA: ${{ github.event.pull_request.head.sha }}
         shell: pwsh
-        run: dotnet sonarscanner begin /k:${{ env.SONAR_PROJECT_KEY }} /o:${{ env.SONAR_ORGANIZATION }} /d:sonar.host.url=https://sonarcloud.io /d:sonar.cs.opencover.reportsPaths="**/*opencover.xml" /d:sonar.scanner.skipJreProvisioning=true $SONAR_PR_ARGS
+        run: |
+          $sonarArgs = @(
+            'begin'
+            "/k:$env:SONAR_PROJECT_KEY"Begin analyze with SonarCloud
+            "/o:$env:SONAR_ORGANIZATION"
+            '/d:sonar.host.url=https://sonarcloud.io'
+            '/d:sonar.cs.opencover.reportsPaths=**/*opencover.xml'
+            '/d:sonar.scanner.skipJreProvisioning=true'
+          )
+          if ($env:SONAR_PR_NUMBER) {
+            $sonarArgs += @(
+              "/d:sonar.pullrequest.key=$env:SONAR_PR_NUMBER"
+              "/d:sonar.pullrequest.branch=$env:SONAR_HEAD_REF"
+              "/d:sonar.pullrequest.base=$env:SONAR_BASE_REF"
+              "/d:sonar.scm.revision=$env:SONAR_SHA"
+            )
+          }
+          & dotnet sonarscanner @sonarArgs
 
       - name: Collect coverage
         shell: pwsh
