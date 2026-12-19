@@ -1026,14 +1026,14 @@
     Bban: {
       Position: 4,
       Length: 25,
-      Example: 00360305000010009795493C1,
+      Example: 99999A03000010009795493C1,
       Pattern: {
-        ToString(): 8!n5!n10!n1!a1!c,
+        ToString(): 8!c5!n10!n1!c1!c,
         IsFixedLength: true,
         MaxLength: 25,
         Tokens: [
           {
-            Category: Digit,
+            Category: AlphaNumeric,
             IsFixedLength: true,
             Length: 8
           },
@@ -1048,7 +1048,7 @@
             Length: 10
           },
           {
-            Category: UppercaseLetter,
+            Category: AlphaNumeric,
             IsFixedLength: true,
             Length: 1
           },
@@ -1062,9 +1062,9 @@
     },
     Iban: {
       Length: 29,
-      Example: BR1800360305000010009795493C1,
+      Example: BR6699999A03000010009795493C1,
       Pattern: {
-        ToString(): BR2!n8!n5!n10!n1!a1!c,
+        ToString(): BR2!n8!c5!n10!n1!c1!c,
         IsFixedLength: true,
         MaxLength: 29,
         Tokens: [
@@ -1080,7 +1080,7 @@
             Length: 2
           },
           {
-            Category: Digit,
+            Category: AlphaNumeric,
             IsFixedLength: true,
             Length: 8
           },
@@ -1095,7 +1095,7 @@
             Length: 10
           },
           {
-            Category: UppercaseLetter,
+            Category: AlphaNumeric,
             IsFixedLength: true,
             Length: 1
           },
@@ -1110,14 +1110,14 @@
     Bank: {
       Position: 4,
       Length: 8,
-      Example: 00360305,
+      Example: 99999A03,
       Pattern: {
-        ToString(): 8!n,
+        ToString(): 8!c,
         IsFixedLength: true,
         MaxLength: 8,
         Tokens: [
           {
-            Category: Digit,
+            Category: AlphaNumeric,
             IsFixedLength: true,
             Length: 8
           }
@@ -1141,8 +1141,8 @@
         ]
       }
     },
-    LastUpdatedDate: 2016-08-01 +0,
-    EffectiveDate: 2013-07-01 +0
+    LastUpdatedDate: 2026-09-01 +0,
+    EffectiveDate: 2026-08-01 +0
   },
   {
     TwoLetterISORegionName: BY,

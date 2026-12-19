@@ -10,9 +10,9 @@ namespace IbanNet.Registry.Swift;
 /// This IBAN registry provider contains IBAN/BBAN/SEPA information for all known IBAN countries.
 /// </summary>
 /// <remarks>
-/// Generated from: swift_iban_registry_202606.r102.txt
+/// Generated from: swift_iban_registry_202609.r103.txt
 /// </remarks>
-[GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+[GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
 public class SwiftRegistryProvider : IIbanRegistryProvider
 {
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
@@ -327,15 +327,15 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             EnglishName = "Brazil",
             Iban = new PatternDescriptor(new Patterns.BR())
             {
-                Example = "BR1800360305000010009795493C1"
+                Example = "BR6699999A03000010009795493C1"
             },
-            Bban = new PatternDescriptor(new SwiftPattern("8!n5!n10!n1!a1!c"), 4)
+            Bban = new PatternDescriptor(new SwiftPattern("8!c5!n10!n1!c1!c"), 4)
             {
-                Example = "00360305000010009795493C1"
+                Example = "99999A03000010009795493C1"
             },
-            Bank = new PatternDescriptor(new SwiftPattern("8!n"), 4)
+            Bank = new PatternDescriptor(new SwiftPattern("8!c"), 4)
             {
-                Example = "00360305"
+                Example = "99999A03"
             },
             Branch = new PatternDescriptor(new SwiftPattern("5!n"), 12)
             {
@@ -346,8 +346,8 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
                 IsMember = false
             },
             DomesticAccountNumberExample = "0009795493C1",
-            LastUpdatedDate = new DateTimeOffset(2016, 8, 1, 0, 0, 0, TimeSpan.Zero),
-            EffectiveDate = new DateTimeOffset(2013, 7, 1, 0, 0, 0, TimeSpan.Zero)
+            LastUpdatedDate = new DateTimeOffset(2026, 9, 1, 0, 0, 0, TimeSpan.Zero),
+            EffectiveDate = new DateTimeOffset(2026, 8, 1, 0, 0, 0, TimeSpan.Zero)
         };
 
         // Belarus
@@ -2488,11 +2488,11 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
         // ReSharper restore CommentTypo
     }
 
-    [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+    [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
     private static class Patterns
     {
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class AD() : SwiftPattern("AD2!n4!n4!n12!c", 24, true)
         {
 #if USE_SPANS
@@ -2538,7 +2538,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class AE() : SwiftPattern("AE2!n3!n16!n", 23, true)
         {
 #if USE_SPANS
@@ -2583,7 +2583,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class AL() : SwiftPattern("AL2!n8!n16!c", 28, true)
         {
 #if USE_SPANS
@@ -2633,7 +2633,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class AT() : SwiftPattern("AT2!n5!n11!n", 20, true)
         {
 #if USE_SPANS
@@ -2675,7 +2675,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class AZ() : SwiftPattern("AZ2!n4!a20!c", 28, true)
         {
 #if USE_SPANS
@@ -2725,7 +2725,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class BA() : SwiftPattern("BA2!n3!n3!n8!n2!n", 20, true)
         {
 #if USE_SPANS
@@ -2767,7 +2767,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class BE() : SwiftPattern("BE2!n3!n7!n2!n", 16, true)
         {
 #if USE_SPANS
@@ -2805,7 +2805,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class BG() : SwiftPattern("BG2!n4!a4!n2!n8!c", 22, true)
         {
 #if USE_SPANS
@@ -2849,7 +2849,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class BH() : SwiftPattern("BH2!n4!a14!c", 22, true)
         {
 #if USE_SPANS
@@ -2893,7 +2893,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class BI() : SwiftPattern("BI2!n5!n5!n11!n2!n", 27, true)
         {
 #if USE_SPANS
@@ -2942,8 +2942,8 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
-        internal sealed class BR() : SwiftPattern("BR2!n8!n5!n10!n1!a1!c", 29, true)
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
+        internal sealed class BR() : SwiftPattern("BR2!n8!c5!n10!n1!c1!c", 29, true)
         {
 #if USE_SPANS
             internal override bool IsMatch(ReadOnlySpan<char> value, [NotNullWhen(false)] out int? errorPos)
@@ -2957,6 +2957,14 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
                     && value[pos++] == 'R'
                     && char.IsAsciiDigit(value[pos++])
                     && char.IsAsciiDigit(value[pos++])
+                    && char.IsAsciiLetterOrDigit(value[pos++])
+                    && char.IsAsciiLetterOrDigit(value[pos++])
+                    && char.IsAsciiLetterOrDigit(value[pos++])
+                    && char.IsAsciiLetterOrDigit(value[pos++])
+                    && char.IsAsciiLetterOrDigit(value[pos++])
+                    && char.IsAsciiLetterOrDigit(value[pos++])
+                    && char.IsAsciiLetterOrDigit(value[pos++])
+                    && char.IsAsciiLetterOrDigit(value[pos++])
                     && char.IsAsciiDigit(value[pos++])
                     && char.IsAsciiDigit(value[pos++])
                     && char.IsAsciiDigit(value[pos++])
@@ -2972,15 +2980,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
                     && char.IsAsciiDigit(value[pos++])
                     && char.IsAsciiDigit(value[pos++])
                     && char.IsAsciiDigit(value[pos++])
-                    && char.IsAsciiDigit(value[pos++])
-                    && char.IsAsciiDigit(value[pos++])
-                    && char.IsAsciiDigit(value[pos++])
-                    && char.IsAsciiDigit(value[pos++])
-                    && char.IsAsciiDigit(value[pos++])
-                    && char.IsAsciiDigit(value[pos++])
-                    && char.IsAsciiDigit(value[pos++])
-                    && char.IsAsciiDigit(value[pos++])
-                    && char.IsAsciiLetterUpper(value[pos++])
+                    && char.IsAsciiLetterOrDigit(value[pos++])
                     && char.IsAsciiLetterOrDigit(value[pos++])
                     )
                 {
@@ -2993,7 +2993,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class BY() : SwiftPattern("BY2!n4!c4!n16!c", 28, true)
         {
 #if USE_SPANS
@@ -3043,7 +3043,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class CH() : SwiftPattern("CH2!n5!n12!c", 21, true)
         {
 #if USE_SPANS
@@ -3086,7 +3086,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class CR() : SwiftPattern("CR2!n4!n14!n", 22, true)
         {
 #if USE_SPANS
@@ -3130,7 +3130,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class CY() : SwiftPattern("CY2!n3!n5!n16!c", 28, true)
         {
 #if USE_SPANS
@@ -3180,7 +3180,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class CZ() : SwiftPattern("CZ2!n4!n6!n10!n", 24, true)
         {
 #if USE_SPANS
@@ -3226,7 +3226,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class DE() : SwiftPattern("DE2!n8!n10!n", 22, true)
         {
 #if USE_SPANS
@@ -3270,7 +3270,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class DJ() : SwiftPattern("DJ2!n5!n5!n11!n2!n", 27, true)
         {
 #if USE_SPANS
@@ -3319,7 +3319,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class DK() : SwiftPattern("DK2!n4!n9!n1!n", 18, true)
         {
 #if USE_SPANS
@@ -3359,7 +3359,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class DO() : SwiftPattern("DO2!n4!c20!n", 28, true)
         {
 #if USE_SPANS
@@ -3409,7 +3409,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class EE() : SwiftPattern("EE2!n2!n14!n", 20, true)
         {
 #if USE_SPANS
@@ -3451,7 +3451,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class EG() : SwiftPattern("EG2!n4!n4!n17!n", 29, true)
         {
 #if USE_SPANS
@@ -3502,7 +3502,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class ES() : SwiftPattern("ES2!n4!n4!n1!n1!n10!n", 24, true)
         {
 #if USE_SPANS
@@ -3548,7 +3548,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class FI() : SwiftPattern("FI2!n3!n11!n", 18, true)
         {
 #if USE_SPANS
@@ -3588,7 +3588,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class FK() : SwiftPattern("FK2!n2!a12!n", 18, true)
         {
 #if USE_SPANS
@@ -3628,7 +3628,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class FO() : SwiftPattern("FO2!n4!n9!n1!n", 18, true)
         {
 #if USE_SPANS
@@ -3668,7 +3668,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class FR() : SwiftPattern("FR2!n5!n5!n11!c2!n", 27, true)
         {
 #if USE_SPANS
@@ -3717,7 +3717,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class GB() : SwiftPattern("GB2!n4!a6!n8!n", 22, true)
         {
 #if USE_SPANS
@@ -3761,7 +3761,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class GE() : SwiftPattern("GE2!n2!a16!n", 22, true)
         {
 #if USE_SPANS
@@ -3805,7 +3805,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class GI() : SwiftPattern("GI2!n4!a15!c", 23, true)
         {
 #if USE_SPANS
@@ -3850,7 +3850,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class GL() : SwiftPattern("GL2!n4!n9!n1!n", 18, true)
         {
 #if USE_SPANS
@@ -3890,7 +3890,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class GR() : SwiftPattern("GR2!n3!n4!n16!c", 27, true)
         {
 #if USE_SPANS
@@ -3939,7 +3939,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class GT() : SwiftPattern("GT2!n4!c20!c", 28, true)
         {
 #if USE_SPANS
@@ -3989,7 +3989,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class HN() : SwiftPattern("HN2!n4!a20!n", 28, true)
         {
 #if USE_SPANS
@@ -4039,7 +4039,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class HR() : SwiftPattern("HR2!n7!n10!n", 21, true)
         {
 #if USE_SPANS
@@ -4082,7 +4082,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class HU() : SwiftPattern("HU2!n3!n4!n1!n15!n1!n", 28, true)
         {
 #if USE_SPANS
@@ -4132,7 +4132,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class IE() : SwiftPattern("IE2!n4!a6!n8!n", 22, true)
         {
 #if USE_SPANS
@@ -4176,7 +4176,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class IL() : SwiftPattern("IL2!n3!n3!n13!n", 23, true)
         {
 #if USE_SPANS
@@ -4221,7 +4221,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class IQ() : SwiftPattern("IQ2!n4!a3!n12!n", 23, true)
         {
 #if USE_SPANS
@@ -4266,7 +4266,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class IS() : SwiftPattern("IS2!n4!n2!n6!n10!n", 26, true)
         {
 #if USE_SPANS
@@ -4314,7 +4314,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class IT() : SwiftPattern("IT2!n1!a5!n5!n12!c", 27, true)
         {
 #if USE_SPANS
@@ -4363,7 +4363,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class JO() : SwiftPattern("JO2!n4!a4!n18!c", 30, true)
         {
 #if USE_SPANS
@@ -4415,7 +4415,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class KW() : SwiftPattern("KW2!n4!a22!c", 30, true)
         {
 #if USE_SPANS
@@ -4467,7 +4467,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class KZ() : SwiftPattern("KZ2!n3!n13!c", 20, true)
         {
 #if USE_SPANS
@@ -4509,7 +4509,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class LB() : SwiftPattern("LB2!n4!n20!c", 28, true)
         {
 #if USE_SPANS
@@ -4559,7 +4559,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class LC() : SwiftPattern("LC2!n4!a24!c", 32, true)
         {
 #if USE_SPANS
@@ -4613,7 +4613,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class LI() : SwiftPattern("LI2!n5!n12!c", 21, true)
         {
 #if USE_SPANS
@@ -4656,7 +4656,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class LT() : SwiftPattern("LT2!n5!n11!n", 20, true)
         {
 #if USE_SPANS
@@ -4698,7 +4698,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class LU() : SwiftPattern("LU2!n3!n13!c", 20, true)
         {
 #if USE_SPANS
@@ -4740,7 +4740,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class LV() : SwiftPattern("LV2!n4!a13!c", 21, true)
         {
 #if USE_SPANS
@@ -4783,7 +4783,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class LY() : SwiftPattern("LY2!n3!n3!n15!n", 25, true)
         {
 #if USE_SPANS
@@ -4830,7 +4830,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class MC() : SwiftPattern("MC2!n5!n5!n11!c2!n", 27, true)
         {
 #if USE_SPANS
@@ -4879,7 +4879,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class MD() : SwiftPattern("MD2!n2!c18!c", 24, true)
         {
 #if USE_SPANS
@@ -4925,7 +4925,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class ME() : SwiftPattern("ME2!n3!n13!n2!n", 22, true)
         {
 #if USE_SPANS
@@ -4969,7 +4969,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class MK() : SwiftPattern("MK2!n3!n10!c2!n", 19, true)
         {
 #if USE_SPANS
@@ -5010,7 +5010,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class MN() : SwiftPattern("MN2!n4!n12!n", 20, true)
         {
 #if USE_SPANS
@@ -5052,7 +5052,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class MR() : SwiftPattern("MR2!n5!n5!n11!n2!n", 27, true)
         {
 #if USE_SPANS
@@ -5101,7 +5101,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class MT() : SwiftPattern("MT2!n4!a5!n18!c", 31, true)
         {
 #if USE_SPANS
@@ -5154,7 +5154,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class MU() : SwiftPattern("MU2!n4!a2!n2!n12!n3!n3!a", 30, true)
         {
 #if USE_SPANS
@@ -5206,7 +5206,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class NI() : SwiftPattern("NI2!n4!a20!n", 28, true)
         {
 #if USE_SPANS
@@ -5256,7 +5256,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class NL() : SwiftPattern("NL2!n4!a10!n", 18, true)
         {
 #if USE_SPANS
@@ -5296,7 +5296,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class NO() : SwiftPattern("NO2!n4!n6!n1!n", 15, true)
         {
 #if USE_SPANS
@@ -5333,7 +5333,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class OM() : SwiftPattern("OM2!n3!n16!c", 23, true)
         {
 #if USE_SPANS
@@ -5378,7 +5378,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class PK() : SwiftPattern("PK2!n4!a16!c", 24, true)
         {
 #if USE_SPANS
@@ -5424,7 +5424,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class PL() : SwiftPattern("PL2!n8!n16!n", 28, true)
         {
 #if USE_SPANS
@@ -5474,7 +5474,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class PS() : SwiftPattern("PS2!n4!a21!c", 29, true)
         {
 #if USE_SPANS
@@ -5525,7 +5525,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class PT() : SwiftPattern("PT2!n4!n4!n11!n2!n", 25, true)
         {
 #if USE_SPANS
@@ -5572,7 +5572,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class QA() : SwiftPattern("QA2!n4!a21!c", 29, true)
         {
 #if USE_SPANS
@@ -5623,7 +5623,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class RO() : SwiftPattern("RO2!n4!a16!c", 24, true)
         {
 #if USE_SPANS
@@ -5669,7 +5669,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class RS() : SwiftPattern("RS2!n3!n13!n2!n", 22, true)
         {
 #if USE_SPANS
@@ -5713,7 +5713,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class SA() : SwiftPattern("SA2!n2!n18!c", 24, true)
         {
 #if USE_SPANS
@@ -5759,7 +5759,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class SC() : SwiftPattern("SC2!n4!a2!n2!n16!n3!a", 31, true)
         {
 #if USE_SPANS
@@ -5812,7 +5812,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class SD() : SwiftPattern("SD2!n2!n12!n", 18, true)
         {
 #if USE_SPANS
@@ -5852,7 +5852,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class SE() : SwiftPattern("SE2!n3!n16!n1!n", 24, true)
         {
 #if USE_SPANS
@@ -5898,7 +5898,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class SI() : SwiftPattern("SI2!n5!n8!n2!n", 19, true)
         {
 #if USE_SPANS
@@ -5939,7 +5939,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class SK() : SwiftPattern("SK2!n4!n6!n10!n", 24, true)
         {
 #if USE_SPANS
@@ -5985,7 +5985,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class SM() : SwiftPattern("SM2!n1!a5!n5!n12!c", 27, true)
         {
 #if USE_SPANS
@@ -6034,7 +6034,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class SO() : SwiftPattern("SO2!n4!n3!n12!n", 23, true)
         {
 #if USE_SPANS
@@ -6079,7 +6079,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class ST() : SwiftPattern("ST2!n4!n4!n11!n2!n", 25, true)
         {
 #if USE_SPANS
@@ -6126,7 +6126,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class SV() : SwiftPattern("SV2!n4!a20!n", 28, true)
         {
 #if USE_SPANS
@@ -6176,7 +6176,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class TL() : SwiftPattern("TL2!n3!n14!n2!n", 23, true)
         {
 #if USE_SPANS
@@ -6221,7 +6221,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class TN() : SwiftPattern("TN2!n2!n3!n13!n2!n", 24, true)
         {
 #if USE_SPANS
@@ -6267,7 +6267,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class TR() : SwiftPattern("TR2!n5!n1!n16!c", 26, true)
         {
 #if USE_SPANS
@@ -6315,7 +6315,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class UA() : SwiftPattern("UA2!n6!n19!c", 29, true)
         {
 #if USE_SPANS
@@ -6366,7 +6366,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class VA() : SwiftPattern("VA2!n3!n15!n", 22, true)
         {
 #if USE_SPANS
@@ -6410,7 +6410,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class VG() : SwiftPattern("VG2!n4!a16!n", 24, true)
         {
 #if USE_SPANS
@@ -6456,7 +6456,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class XK() : SwiftPattern("XK2!n4!n10!n2!n", 20, true)
         {
 #if USE_SPANS
@@ -6498,7 +6498,7 @@ public class SwiftRegistryProvider : IIbanRegistryProvider
             }
         }
 
-        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r102")]
+        [GeneratedCode("SwiftRegistryProviderT4", "1.1-r103")]
         internal sealed class YE() : SwiftPattern("YE2!n4!a4!n18!c", 30, true)
         {
 #if USE_SPANS
