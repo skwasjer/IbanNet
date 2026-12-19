@@ -4,6 +4,19 @@
 
 - Implement `IParsable<TSelf>` on Iban type in https://github.com/skwasjer/IbanNet/pull/138
 
+## v6.3.1
+
+### What's Changed
+
+* fix: fixes IBAN generator ignoring upper bounds by @skwasjer in https://github.com/skwasjer/IbanNet/pull/487
+
+#### Chores
+
+* perf: add parser benchmark that compares against previous major version. by @skwasjer in https://github.com/skwasjer/IbanNet/pull/486
+* chore(deps): update STJ from 6.0.10 to 8.0.6 for .NET Standard 2 package by @skwasjer in https://github.com/skwasjer/IbanNet/pull/488
+
+**Full Changelog**: https://github.com/skwasjer/IbanNet/compare/v6.3.0...v6.3.1
+
 ## v6.3.0
 
 ### What's Changed
