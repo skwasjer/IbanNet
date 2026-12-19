@@ -20,7 +20,7 @@ See the [SWIFT website](https://www.swift.com/standards/data-standards/iban-inte
 | BG | Bulgaria | 22 | `BG80 BNBG 9661 1020 3456 78` | Yes | ![Supported][supported] | ![Supported][supported] |
 | BH | Bahrain | 22 | `BH67 BMAG 0000 1299 1234 56` | No | ![Supported][supported] | - |
 | BI | Burundi | 27 | `BI42 1000 0100 0100 0033 2045 181` | No | ![Supported][supported] | ![Supported][supported] |
-| BR | Brazil | 29 | `BR18 0036 0305 0000 1000 9795 493C 1` | No | ![Supported][supported] | ![Supported][supported] |
+| BR | Brazil | 29 | `BR66 9999 9A03 0000 1000 9795 493C 1` | No | ![Supported][supported] | ![Supported][supported] |
 | BY | Belarus | 28 | `BY13 NBRB 3600 9000 0000 2Z00 AB00` | No | ![Supported][supported] | - |
 | CH | Switzerland | 21 | `CH93 0076 2011 6238 5295 7` | Yes | ![Supported][supported] | - |
 | CR | Costa Rica | 22 | `CR05 0152 0200 1026 2840 66` | No | ![Supported][supported] | - |
@@ -157,5 +157,5 @@ Extra (unofficial) countries from [Wikipedia](https://en.wikipedia.org/wiki/Inte
 > The countries taken from *Wikipedia* are not enabled by default when using IbanNet. Check the documentation how to enable the `WikipediaRegistryProvider`.
 
 [supported]: ./docs/res/check.svg "Supported"
-[not-supported]: ./doc/res/close.svg "Not supported"
+[not-supported]: ./docs/res/close.svg "Not supported"
 

@@ -53,7 +53,7 @@ Extra (unofficial) countries from [Wikipedia](https://en.wikipedia.org/wiki/Inte
 > The countries taken from *Wikipedia* are not enabled by default when using IbanNet. Check the documentation how to enable the `WikipediaRegistryProvider`.
 
 [supported]: ./docs/res/check.svg "Supported"
-[not-supported]: ./doc/res/close.svg "Not supported"
+[not-supported]: ./docs/res/close.svg "Not supported"
 
 <#+
 private void RenderTable(IEnumerable<IbanCountry> countries, IIbanParser parser)
