@@ -2,8 +2,40 @@
 
 ## Unreleased
 
-- Test localized exception messages using the current UI language.
 - Implement `IParsable<TSelf>` on Iban type in https://github.com/skwasjer/IbanNet/pull/138
+
+## v6.3.0
+
+### What's Changed
+
+* feat(swift): update SWIFT registry to r103 (sept 2026): Updates BR (Brazil) IBAN/BBAN/Bank patterns. by @skwasjer in https://github.com/skwasjer/IbanNet/pull/484
+
+#### Chores
+
+* docs: update SupportedCountries.md and CHANGELOG.md [skip ci] by @skwasjer in https://github.com/skwasjer/IbanNet/pull/452
+* ci: revert to SDK 10.0.403 / attempt to fix build warning Mono not supported. by @skwasjer in https://github.com/skwasjer/IbanNet/pull/459
+* fix(deps): Bump AutoMapper from 12.0.1 to 15.1.4 by @dependabot[bot] in https://github.com/skwasjer/IbanNet/pull/458
+* ci(deps): Bump github/codeql-action/analyze from 4.39.3 to 4.39.5 by @dependabot[bot] in https://github.com/skwasjer/IbanNet/pull/465
+* ci(deps): Bump github/codeql-action/init from 4.39.3 to 4.39.5 by @dependabot[bot] in https://github.com/skwasjer/IbanNet/pull/464
+* ci(deps): Bump github/codeql-action from 4.39.5 to 4.39.6 by @skwasjer in https://github.com/skwasjer/IbanNet/pull/470
+* ci: switch to Windows runner for build/pack by @skwasjer in https://github.com/skwasjer/IbanNet/pull/473
+* ci(deps): Bump the codeql group across 1 directory with 2 updates by @dependabot[bot] in https://github.com/skwasjer/IbanNet/pull/471
+* chore(deps): Bump Microsoft.NET.Test.Sdk and Microsoft.TestPlatform.ObjectModel by @dependabot[bot] in https://github.com/skwasjer/IbanNet/pull/472
+* ci(sonar): add approved fork PR analysis path by @skwasjer in https://github.com/skwasjer/IbanNet/pull/474
+* ci(sonar): move external approval and fix coverage report discovery by @skwasjer in https://github.com/skwasjer/IbanNet/pull/478
+* ci(sonar): fixes a small bug in verifying approval was given for external environment by @skwasjer in https://github.com/skwasjer/IbanNet/pull/479
+* ci(sonar): simplified sonar workflow  by @skwasjer in https://github.com/skwasjer/IbanNet/pull/480
+* ci(S7630): fixes unsafe head.ref evaluation by @skwasjer in https://github.com/skwasjer/IbanNet/pull/481
+* ci(deps): Bump actions/setup-java from 6.1.0 to 6.3.0 by @dependabot[bot] in https://github.com/skwasjer/IbanNet/pull/460
+* example: add SRI for external CSS/JS resources (Web:S5725) by @skwasjer in https://github.com/skwasjer/IbanNet/pull/482
+* test: use localized resources in exception message assertions by @menes97 in https://github.com/skwasjer/IbanNet/pull/469
+* ci(.net): `IsPackable` is opt-in, `IsTestProject` is auto-enabled based on project name by @skwasjer in https://github.com/skwasjer/IbanNet/pull/483
+
+## New Contributors
+* @menes97 made their first contribution in https://github.com/skwasjer/IbanNet/pull/469
+
+**Full Changelog**: https://github.com/skwasjer/IbanNet/compare/v6.2.1...v6.3.0
+
 
 ## v6.2.1
 
