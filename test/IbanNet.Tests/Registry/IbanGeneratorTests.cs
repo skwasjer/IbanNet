@@ -156,7 +156,7 @@ public class IbanGeneratorTests
             string actual = generator.Random(pattern);
 
             // Assert
-            actual.Should().Be("8867 sbad EPWM lvgx 0apw");
+            actual.Should().Be("9978 tbad FQXM lwGy 0AQX");
             var segments = actual.Split(' ')
                 .Select(x => x.ToCharArray())
                 .ToList();
@@ -181,6 +181,48 @@ public class IbanGeneratorTests
 
             // Assert
             actual.ToCharArray().Should().OnlyContain(ch => assert(ch));
+        }
+
+        [Theory]
+        [InlineData(AsciiCategory.Digit, '9')]
+        [InlineData(AsciiCategory.LowercaseLetter, 'z')]
+        [InlineData(AsciiCategory.UppercaseLetter, 'Z')]
+        public void Given_random_value_is_at_upper_bound_when_generating_character_it_should_include_last_character(AsciiCategory category, char expected)
+        {
+            var generator = new IbanGenerator.Generator(new MaxValueRandom());
+
+            // Act
+            string actual = generator.Random(new PatternToken(category, 1));
+
+            // Assert
+            actual.Should().Be(expected.ToString());
+        }
+
+        [Theory]
+        [InlineData(AsciiCategory.Letter)]
+        [InlineData(AsciiCategory.AlphaNumeric)]
+        public void Given_random_value_is_at_upper_bound_when_generating_category_it_should_include_last_category(AsciiCategory category)
+        {
+            var generator = new IbanGenerator.Generator(new MaxValueRandom());
+
+            // Act
+            string actual = generator.Random(new PatternToken(category, 1));
+
+            // Assert
+            actual.Should().Be("Z");
+        }
+
+        [Fact]
+        public void Given_random_value_is_at_upper_bound_when_generating_variable_length_token_it_should_include_maximum_length()
+        {
+            const int maxLength = 5;
+            var generator = new IbanGenerator.Generator(new MaxValueRandom());
+
+            // Act
+            string actual = generator.Random(new PatternToken(AsciiCategory.Digit, 2, maxLength));
+
+            // Assert
+            actual.Should().HaveLength(maxLength);
         }
 
         [Theory]
@@ -233,6 +275,14 @@ public class IbanGeneratorTests
             yield return [AsciiCategory.UppercaseLetter, (Func<char, bool>)char.IsUpper];
             yield return [AsciiCategory.Letter, (Func<char, bool>)char.IsLetter];
             yield return [AsciiCategory.AlphaNumeric, (Func<char, bool>)char.IsLetterOrDigit];
+        }
+
+        private sealed class MaxValueRandom : Random
+        {
+            public override int Next(int minValue, int maxValue)
+            {
+                return maxValue - 1;
+            }
         }
     }
 }
