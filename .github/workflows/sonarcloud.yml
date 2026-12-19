@@ -48,6 +48,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.ref }}
           fetch-depth: 0
           persist-credentials: false
+          allow-unsafe-pr-checkout: ${{ github.event.pull_request.head.repo.fork }}
 
       - name: Install Sonar scanner
         run: dotnet tool install --global dotnet-sonarscanner
@@ -72,14 +73,32 @@ jobs:
 
       - name: Sonar Cloud login (OIDC → temp API key)
         uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
-        id: login
+        id: sonar-auth
+        with:
+          export-env: false
 
-      - name: Analyze with SonarCloud
+      - name: Begin analyze with SonarCloud
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ steps.sonar-auth.outputs.sonar-token }}
+          SONAR_PROJECT_KEY: ${{ steps.sonar-auth.outputs.project-key }}
+          SONAR_ORGANIZATION: ${{ steps.sonar-auth.outputs.organization }}
+        shell: pwsh
+        run: dotnet sonarscanner begin /k:${{ env.SONAR_PROJECT_KEY }} /o:${{ env.SONAR_ORGANIZATION }} /d:sonar.host.url=https://sonarcloud.io /d:sonar.cs.opencover.reportsPaths="**/*opencover.xml" /d:sonar.scanner.skipJreProvisioning=true $SONAR_PR_ARGS
+
+      - name: Collect coverage
+        shell: pwsh
         run: |
-          dotnet sonarscanner begin /k:${{ steps.login.outputs.project-key }} /o:${{ steps.login.outputs.organization }} /d:sonar.host.url=https://sonarcloud.io /d:sonar.cs.opencover.reportsPaths="**/*opencover.xml" /d:sonar.scanner.skipJreProvisioning=true $SONAR_PR_ARGS
-          
           dotnet test -c Release /p:CollectCoverage=true /p:CoverletOutputFormat=opencover /p:ExcludeByFile="test/**/*.cs" /p:VerifyPublicApi=false -- xUnit.AppDomain=denied
-          
-          dotnet sonarscanner end
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $coverageReports = Get-ChildItem -Path . -Filter "*opencover.xml" -Recurse -File
+          if ($coverageReports.Count -eq 0) {
+            throw 'No OpenCover reports were generated for SonarCloud analysis.'
+          }
+          $coverageReports | ForEach-Object { Write-Host "Found coverage report: $($_.FullName)" }
+
+      - name: Finalize SonarCloud analysis
+        shell: pwsh
+        env:
+          SONAR_TOKEN: ${{ steps.sonar-auth.outputs.sonar-token }}
+        run: dotnet sonarscanner end
