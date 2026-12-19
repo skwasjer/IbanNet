@@ -4,8 +4,6 @@
     <TargetFrameworks>net9.0;net8.0</TargetFrameworks>
     <TargetFrameworks Condition="'$(IncludeNetFrameworkTests)'=='true'">$(TargetFrameworks);net48</TargetFrameworks>
 
-    <IsTestProject>true</IsTestProject>
-
     <RootNamespace>IbanNet.FluentValidation</RootNamespace>
   </PropertyGroup>
 

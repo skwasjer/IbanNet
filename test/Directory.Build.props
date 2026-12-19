@@ -4,6 +4,11 @@
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
   <PropertyGroup>
+    <IsTestProject>false</IsTestProject>
+    <IsTestProject Condition="$([System.String]::Copy('$(MSBuildProjectName)').EndsWith('Tests'))">true</IsTestProject>
+  </PropertyGroup>
+
+  <PropertyGroup>
     <!-- .NET Framework tests can only be run on Windows. -->
     <IncludeNetFrameworkTests Condition="'$(IncludeNetFrameworkTests)' == '' and $([MSBuild]::IsOSPlatform('Windows'))">true</IncludeNetFrameworkTests>
     <IncludeNetFrameworkTests Condition="'$(IncludeNetFrameworkTests)' == '' and !$([MSBuild]::IsOSPlatform('Windows'))">false</IncludeNetFrameworkTests>
