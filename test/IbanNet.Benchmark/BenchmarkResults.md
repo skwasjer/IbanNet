@@ -1,5 +1,13 @@
 # IbanNet Benchmark Results
 
+## Running benchmarks
+
+To run the benchmark:
+```
+cd ./test/IbanNet.Benchmark
+dotnet run -c Release -f net10.0 --runtimes net10.0 net80 net48
+```
+
 ## Performance for >= v5.18.0
 
 A single validation:
@@ -107,10 +115,3 @@ The registry lazy loads definitions. This benchmark only measures the cost of th
 | Test   | .NET 8.0           | .NET 8.0           | ABCDEFGHIJKLMNOP | 24.60 ns | 0.181 ns | 0.151 ns |  1.06 |    0.01 |         - |          NA |
 | Test   | .NET Framework 4.8 | .NET Framework 4.8 | ABCDEFGHIJKLMNOP | 43.40 ns | 0.304 ns | 0.285 ns |  1.87 |    0.02 |         - |          NA |
 
-### CLI
-
-To run the benchmark:
-```
-cd ./test/IbanNet.Benchmark
-dotnet run -c Release -f net10.0 --runtimes net10.0 net80 net48
-```
