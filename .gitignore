@@ -201,5 +201,6 @@ cordova.js
 *.DotSettings
 .vs/
 /coverage.xml
-BenchmarkDotNet.Artifacts
+**/BenchmarkDotNet.Artifacts/**/*.csv
+**/BenchmarkDotNet.Artifacts/**/*.html
 /.sonarqube
