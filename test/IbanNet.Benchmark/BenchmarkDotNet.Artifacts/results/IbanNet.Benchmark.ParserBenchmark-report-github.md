@@ -12,10 +12,10 @@ Intel Core i7-8700K CPU 3.70GHz (Coffee Lake), 1 CPU, 12 logical and 6 physical 
 ```
 | Method | Job                | Runtime            | iban                 | normalization | Mean     | Error   | StdDev  | Ratio | RatioSD | Gen0   | Allocated | Alloc Ratio |
 |------- |------------------- |------------------- |--------------------- |-------------- |---------:|--------:|--------:|------:|--------:|-------:|----------:|------------:|
-| Parse  | .NET 10.0          | .NET 10.0          | ad919(...)aqxdw [25] | True          | 218.7 ns | 4.39 ns | 5.71 ns |  1.00 |    0.04 | 0.0253 |     160 B |        1.00 |
-| Parse  | .NET 8.0           | .NET 8.0           | ad919(...)aqxdw [25] | True          | 267.8 ns | 4.46 ns | 4.17 ns |  1.23 |    0.04 | 0.0253 |     160 B |        1.00 |
-| Parse  | .NET Framework 4.8 | .NET Framework 4.8 | ad919(...)aqxdw [25] | True          | 358.2 ns | 5.59 ns | 5.23 ns |  1.64 |    0.05 | 0.0391 |     249 B |        1.56 |
+| Parse  | .NET 10.0          | .NET 10.0          | ad919(...)aqxdw [25] | True          | 221.0 ns | 4.30 ns | 4.60 ns |  1.00 |    0.03 | 0.0253 |     160 B |        1.00 |
+| Parse  | .NET 8.0           | .NET 8.0           | ad919(...)aqxdw [25] | True          | 267.3 ns | 3.16 ns | 2.80 ns |  1.21 |    0.03 | 0.0253 |     160 B |        1.00 |
+| Parse  | .NET Framework 4.8 | .NET Framework 4.8 | ad919(...)aqxdw [25] | True          | 375.2 ns | 2.18 ns | 1.70 ns |  1.70 |    0.03 | 0.0391 |     249 B |        1.56 |
 |        |                    |                    |                      |               |          |         |         |       |         |        |           |             |
-| Parse  | .NET 10.0          | .NET 10.0          | AD919(...)AQXDW [24] | False         | 219.1 ns | 3.17 ns | 2.96 ns |  1.00 |    0.02 | 0.0253 |     160 B |        1.00 |
-| Parse  | .NET 8.0           | .NET 8.0           | AD919(...)AQXDW [24] | False         | 263.8 ns | 4.19 ns | 3.71 ns |  1.20 |    0.02 | 0.0253 |     160 B |        1.00 |
-| Parse  | .NET Framework 4.8 | .NET Framework 4.8 | AD919(...)AQXDW [24] | False         | 346.4 ns | 4.84 ns | 3.78 ns |  1.58 |    0.03 | 0.0253 |     160 B |        1.00 |
+| Parse  | .NET 10.0          | .NET 10.0          | AD919(...)AQXDW [24] | False         | 220.0 ns | 1.66 ns | 1.55 ns |  1.00 |    0.01 | 0.0253 |     160 B |        1.00 |
+| Parse  | .NET 8.0           | .NET 8.0           | AD919(...)AQXDW [24] | False         | 276.6 ns | 5.23 ns | 4.63 ns |  1.26 |    0.02 | 0.0253 |     160 B |        1.00 |
+| Parse  | .NET Framework 4.8 | .NET Framework 4.8 | AD919(...)AQXDW [24] | False         | 369.5 ns | 2.09 ns | 1.63 ns |  1.68 |    0.01 | 0.0253 |     160 B |        1.00 |
