@@ -1,5 +1,4 @@
 # Runs SonarCloud analysis for main and same-repository PRs, plus approved and validated fork PRs.
-# The Windows scan includes .NET Framework targets.
 name: sonarcloud
 permissions: {}
 
@@ -7,12 +6,7 @@ on:
   push:
     branches:
       - main
-  pull_request:
-  workflow_run:
-    workflows:
-      - pr
-    types:
-      - completed
+  pull_request_target: # This exposes repo secrets to PR, so manual approval via authorize job is enforced via 'external' environment.
 
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
@@ -25,72 +19,14 @@ env:
 
 jobs:
   authorize:
-    name: Authorize trusted analysis
-    if: >-
-      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
-      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork != true)
+    # Require approval for fork PR's through external env rule.
+    environment: ${{ github.event.pull_request.head.repo.fork && 'external' || 'internal' }}
     runs-on: ubuntu-latest
-    environment:
-      name: internal
-    outputs:
-      source_repository: ${{ github.repository }}
-      source_sha: ${{ github.event.pull_request.head.sha || github.sha }}
-      pull_request_number: ${{ github.event.pull_request.number }}
-      pull_request_branch: ${{ github.event.pull_request.head.ref }}
-      pull_request_base: ${{ github.event.pull_request.base.ref }}
-      pull_request_sha: ${{ github.event.pull_request.head.sha }}
     steps:
-      - name: Confirm trusted analysis authorization
-        shell: bash
-        run: printf 'Trusted Sonar analysis is authorized.\n'
+      - run: echo ✓
 
-  validate-fork:
-    name: Validate approved fork run
-    if: >-
-      github.event_name == 'workflow_run' &&
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'pull_request_target' &&
-      github.event.workflow_run.head_repository.full_name &&
-      github.event.workflow_run.head_repository.full_name != github.repository
-    runs-on: ubuntu-latest
-    outputs:
-      source_repository: ${{ steps.validate-metadata.outputs.head_repository }}
-      source_sha: ${{ steps.validate-metadata.outputs.head_sha }}
-      pull_request_number: ${{ steps.validate-metadata.outputs.pr_number }}
-      pull_request_branch: ${{ steps.validate-metadata.outputs.head_ref }}
-      pull_request_base: ${{ steps.validate-metadata.outputs.base_ref }}
-      pull_request_sha: ${{ steps.validate-metadata.outputs.head_sha }}
-    permissions:
-      actions: read
-      contents: read
-      pull-requests: read
-    steps:
-      - name: Checkout trusted workflow for PR validation
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 1
-          persist-credentials: false
-
-      - name: Validate approved source run and PR metadata
-        id: validate-metadata
-        uses: ./.github/actions/validate-pr-metadata
-        with:
-          repository: ${{ github.repository }}
-          artifact-directory: ${{ runner.temp }}/pr-metadata-input
-          run-id: ${{ github.event.workflow_run.id }}
-          workflow-id: ${{ github.event.workflow_run.workflow_id }}
-          event-name: ${{ github.event.workflow_run.event }}
-          event-conclusion: ${{ github.event.workflow_run.conclusion }}
-
-  sonar-analysis:
-    name: SonarCloud analysis
-    needs:
-      - authorize
-      - validate-fork
-    if: >-
-      always() &&
-      (needs.authorize.result == 'success' || needs.validate-fork.result == 'success')
+  analysis:
+    needs: authorize
     runs-on: windows-latest
     permissions:
       contents: read
@@ -107,26 +43,18 @@ jobs:
           distribution: "temurin"
           java-version: "25"
 
-      - name: Checkout trusted workflow actions
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.sha }}
-          fetch-depth: 1
-          persist-credentials: false
-
-      - name: Checkout source revision for Sonar analysis
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: ${{ needs.validate-fork.outputs.source_repository || needs.authorize.outputs.source_repository }}
-          ref: ${{ needs.validate-fork.outputs.source_sha || needs.authorize.outputs.source_sha }}
-          path: source
+          ref: ${{ github.event.pull_request.head.sha || github.ref }}
           fetch-depth: 0
-          allow-unsafe-pr-checkout: ${{ github.event_name == 'workflow_run' && needs.validate-fork.result == 'success' }}
           persist-credentials: false
+          allow-unsafe-pr-checkout: ${{ github.event.pull_request.head.repo.fork }}
+
+      - name: Install Sonar scanner
+        run: dotnet tool install --global dotnet-sonarscanner
 
       - name: Install Coverlet
         shell: pwsh
-        working-directory: source
         run: |
           $testProjects = Get-ChildItem -Path test -Filter "*Tests.csproj" -Recurse
           foreach ($project in $testProjects) {
@@ -134,11 +62,43 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
-      - name: Run SonarCloud analysis
-        uses: ./.github/actions/sonar-analysis
+      - name: SonarCloud PR config
+        if: github.event_name == 'pull_request_target'
+        run: |
+          echo "SONAR_PR_ARGS=\
+          /d:sonar.pullrequest.key=${{ github.event.pull_request.number }} \
+          /d:sonar.pullrequest.branch=${{ github.event.pull_request.head.ref }} \
+          /d:sonar.pullrequest.base=${{ github.event.pull_request.base.ref }} \
+          /d:sonar.scm.revision=${{ github.event.pull_request.head.sha }}" >> $GITHUB_ENV
+
+      - name: Sonar Cloud login (OIDC → temp API key)
+        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
+        id: sonar-auth
         with:
-          working-directory: source
-          pull-request-number: ${{ needs.validate-fork.outputs.pull_request_number || needs.authorize.outputs.pull_request_number }}
-          pull-request-branch: ${{ needs.validate-fork.outputs.pull_request_branch || needs.authorize.outputs.pull_request_branch }}
-          pull-request-base: ${{ needs.validate-fork.outputs.pull_request_base || needs.authorize.outputs.pull_request_base }}
-          pull-request-sha: ${{ needs.validate-fork.outputs.pull_request_sha || needs.authorize.outputs.pull_request_sha }}
+          export-env: false
+
+      - name: Begin analyze with SonarCloud
+        env:
+          SONAR_TOKEN: ${{ steps.sonar-auth.outputs.sonar-token }}
+          SONAR_PROJECT_KEY: ${{ steps.sonar-auth.outputs.project-key }}
+          SONAR_ORGANIZATION: ${{ steps.sonar-auth.outputs.organization }}
+        shell: pwsh
+        run: dotnet sonarscanner begin /k:${{ env.SONAR_PROJECT_KEY }} /o:${{ env.SONAR_ORGANIZATION }} /d:sonar.host.url=https://sonarcloud.io /d:sonar.cs.opencover.reportsPaths="**/*opencover.xml" /d:sonar.scanner.skipJreProvisioning=true $SONAR_PR_ARGS
+
+      - name: Collect coverage
+        shell: pwsh
+        run: |
+          dotnet test -c Release /p:CollectCoverage=true /p:CoverletOutputFormat=opencover /p:ExcludeByFile="test/**/*.cs" /p:VerifyPublicApi=false -- xUnit.AppDomain=denied
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $coverageReports = Get-ChildItem -Path . -Filter "*opencover.xml" -Recurse -File
+          if ($coverageReports.Count -eq 0) {
+            throw 'No OpenCover reports were generated for SonarCloud analysis.'
+          }
+          $coverageReports | ForEach-Object { Write-Host "Found coverage report: $($_.FullName)" }
+
+      - name: Finalize SonarCloud analysis
+        shell: pwsh
+        env:
+          SONAR_TOKEN: ${{ steps.sonar-auth.outputs.sonar-token }}
+        run: dotnet sonarscanner end
