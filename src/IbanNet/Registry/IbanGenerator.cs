@@ -86,8 +86,13 @@ public class IbanGenerator : IIbanGenerator
         private static readonly AsciiCategory[] AlphaNumericCategories = [AsciiCategory.Digit, AsciiCategory.LowercaseLetter, AsciiCategory.UppercaseLetter];
 
         internal Generator(int seed)
+            : this(new Random(seed))
         {
-            _rng = new Random(seed);
+        }
+
+        internal Generator(Random rng)
+        {
+            _rng = rng ?? throw new ArgumentNullException(nameof(rng));
         }
 
         internal string Random(Pattern pattern)
@@ -102,7 +107,7 @@ public class IbanGenerator : IIbanGenerator
             {
                 lock (_rngLock)
                 {
-                    iterations = _rng.Next(token.MinLength, token.MaxLength);
+                    iterations = _rng.Next(token.MinLength, token.MaxLength + 1);
                 }
             }
 
@@ -147,7 +152,7 @@ public class IbanGenerator : IIbanGenerator
                 int offset;
                 lock (_rngLock)
                 {
-                    offset = _rng.Next(0, charRange - 1);
+                    offset = _rng.Next(0, charRange);
                 }
 
                 char randomChar = (char)(charPos + offset);
@@ -163,7 +168,7 @@ public class IbanGenerator : IIbanGenerator
             int i;
             lock (_rngLock)
             {
-                i = _rng.Next(0, from.Length - 1);
+                i = _rng.Next(0, from.Length);
             }
 
             return from[i];
