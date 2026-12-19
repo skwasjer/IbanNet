@@ -5,7 +5,7 @@ namespace IbanNet.Extensions;
 [DebuggerStepThrough]
 internal static class ChunkExtensions
 {
-#if !NET8_0_OR_GREATER
+#if !NET10_0_OR_GREATER
     /// <summary>
     /// Split the elements of a sequence into chunks of size at most <paramref name="size" />.
     /// </summary>
