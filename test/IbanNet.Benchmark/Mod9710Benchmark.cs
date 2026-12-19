@@ -1,4 +1,5 @@
-﻿using BenchmarkDotNet.Attributes;
+﻿#if IBANNET6_0_OR_GREATER
+using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Diagnostics.Windows.Configs;
 using BenchmarkDotNet.Order;
 using IbanNet.CheckDigits;
@@ -46,3 +47,4 @@ public class Mod9710Benchmark
         }
     }
 }
+#endif

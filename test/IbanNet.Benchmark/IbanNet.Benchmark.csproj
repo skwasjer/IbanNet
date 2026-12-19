@@ -4,14 +4,25 @@
     <OutputType>Exe</OutputType>
     <TargetFrameworks>net10.0;net8.0;net48</TargetFrameworks>
     <Nullable>disable</Nullable>
+    <IbanNetVersion Condition="'$(IbanNetVersion)' == ''">current</IbanNetVersion>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <IbanNetVersionMajor Condition="'$(IbanNetVersion)' == 'current'">6</IbanNetVersionMajor>
+    <IbanNetVersionMajor Condition="'$(IbanNetVersion)' != 'current'">$([System.Text.RegularExpressions.Regex]::Match('$(IbanNetVersion)', '^\d+').Value)</IbanNetVersionMajor>
+    <DefineConstants Condition="'$(IbanNetVersionMajor)' &gt;= '5'">$(DefineConstants);IBANNET5_0_OR_GREATER</DefineConstants>
+    <DefineConstants Condition="'$(IbanNetVersionMajor)' == '5'">$(DefineConstants);IBANNET5_0</DefineConstants>
+    <DefineConstants Condition="'$(IbanNetVersionMajor)' &gt;= '6'">$(DefineConstants);IBANNET6_0_OR_GREATER</DefineConstants>
+    <DefineConstants Condition="'$(IbanNetVersionMajor)' == '6'">$(DefineConstants);IBANNET6_0</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="BenchmarkDotNet.Diagnostics.Windows" Version="0.15.8" />
+    <PackageReference Include="IbanNet" Version="$(IbanNetVersion)" Condition="'$(IbanNetVersion)' != 'current'" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\IbanNet\IbanNet.csproj" />
+    <ProjectReference Include="..\..\src\IbanNet\IbanNet.csproj" Condition="'$(IbanNetVersion)' == 'current'" />
   </ItemGroup>
 
 </Project>
