@@ -1,4 +1,5 @@
-﻿using IbanNet.Registry;
+﻿using System.Globalization;
+using IbanNet.Registry;
 using IbanNet.Validation.Results;
 using TestHelpers;
 
@@ -117,7 +118,7 @@ public class IbanParserTests
                 AttemptedValue = TestValues.InvalidIban
             });
             ex.InnerException.Should().BeNull();
-            ex.Message.Should().Be("The IBAN contains illegal characters.");
+            ex.Message.Should().Be(Resources.IllegalCharactersResult);
         }
 
         [Theory]
@@ -185,7 +186,11 @@ public class IbanParserTests
             IbanFormatException ex = act.Should().Throw<IbanFormatException>("the provided value was invalid").Which;
             ex.Result.Should().BeNull();
             ex.InnerException.Should().NotBeNull();
-            ex.Message.Should().Contain("is not a valid IBAN.");
+            ex.Message.Should().Be(string.Format(
+                CultureInfo.CurrentCulture,
+                Resources.IbanFormatException_The_value_0_is_not_a_valid_IBAN,
+                TestValues.IbanForCustomRuleException
+            ));
             _ibanValidatorStub.Received(1).Validate(TestValues.IbanForCustomRuleException);
         }
     }

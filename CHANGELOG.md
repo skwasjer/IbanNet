@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Test localized exception messages using the current UI language.
 - Implement `IParsable<TSelf>` on Iban type in https://github.com/skwasjer/IbanNet/pull/138
 
 ## v6.2.1
