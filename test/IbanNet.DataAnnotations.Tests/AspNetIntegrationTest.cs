@@ -28,11 +28,11 @@ public class AspNetIntegrationTest : IClassFixture<AspNetWebHostFixture>
         using HttpClient client = _fixture.TestServer.CreateClient();
 
         // Act
-        HttpResponseMessage response = await client.SendAsync(CreateSaveRequest(validIban, false));
+        HttpResponseMessage response = await client.SendAsync(CreateSaveRequest(validIban, false), TestContext.Current.CancellationToken);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        (await response.Content.ReadAsStringAsync()).Should().Be($"\"{validIban}\"");
+        (await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).Should().Be($"\"{validIban}\"");
     }
 
     [Fact]
@@ -42,17 +42,17 @@ public class AspNetIntegrationTest : IClassFixture<AspNetWebHostFixture>
         using HttpClient client = _fixture.TestServer.CreateClient();
 
         // Act
-        HttpResponseMessage response = await client.SendAsync(CreateSaveRequest(invalidIban, false));
+        HttpResponseMessage response = await client.SendAsync(CreateSaveRequest(invalidIban, false), TestContext.Current.CancellationToken);
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 #if NET5_0_OR_GREATER
-        ValidationProblemDetails? problemDetails = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
+        ValidationProblemDetails? problemDetails = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(TestContext.Current.CancellationToken);
 #else
         ValidationProblemDetails? problemDetails = JsonConvert.DeserializeObject<ValidationProblemDetails>(await response.Content.ReadAsStringAsync());
 #endif
         problemDetails.Should().NotBeNull();
-        problemDetails!.Errors
+        problemDetails.Errors
             .Should()
             .ContainKey("BankAccountNumber")
             .WhoseValue.Should()

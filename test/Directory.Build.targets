@@ -1,11 +1,5 @@
 <Project>
 
-  <PropertyGroup>
-    <IsPackable>false</IsPackable>
-
-    <MicrosoftNetTestSdk>18.13.0</MicrosoftNetTestSdk>
-  </PropertyGroup>
-
   <ItemGroup>
     <Using Include="FluentAssertions" />
     <Using Include="NSubstitute" />
@@ -17,7 +11,7 @@
 
   <ItemGroup>
     <!-- Due to license change of FluentAssertions, lock to v7 -->
-    <PackageReference Include="FluentAssertions" Version="[7.2,8.0)" />
+    <PackageReference Include="FluentAssertions" Version="[7.2.2,8.0)" />
     <PackageReference Include="NSubstitute" Version="6.2.0" />
     <PackageReference Include="NSubstitute.Analyzers.CSharp" Version="1.0.17">
       <PrivateAssets>all</PrivateAssets>
@@ -26,10 +20,9 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(IsTestProject)' == 'true'">
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdk)" />
-    <PackageReference Include="Microsoft.TestPlatform.ObjectModel" Version="$(MicrosoftNetTestSdk)" />
-    <PackageReference Include="xunit" Version="2.9.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="xunit.v3.mtp-off" Version="4.0.4" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
