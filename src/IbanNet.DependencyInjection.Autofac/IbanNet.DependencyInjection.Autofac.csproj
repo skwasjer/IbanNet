@@ -6,6 +6,7 @@
   </PropertyGroup>
 
   <PropertyGroup>
+    <IsPackable>true</IsPackable>
     <Description>Autofac IoC container integration for IbanNet; IbanNet provides an IBAN validator and parser.</Description>
     <PackageProjectUrl>https://github.com/skwasjer/IbanNet/wiki/Dependency-injection</PackageProjectUrl>
     <PackageTags>IBAN, IoC, Autofac, IbanNet, dependencyinjection</PackageTags>

@@ -5,6 +5,7 @@
   </PropertyGroup>
 
   <PropertyGroup>
+    <IsPackable>true</IsPackable>
     <Description>FluentValidation support to validate IBAN user input.</Description>
     <PackageProjectUrl>https://github.com/skwasjer/IbanNet/wiki/IbanNet.FluentValidation</PackageProjectUrl>
     <PackageTags>IBAN, International Bank Account Number, FluentValidation, Web API, MVC</PackageTags>
