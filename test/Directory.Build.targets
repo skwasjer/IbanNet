@@ -29,4 +29,7 @@
   <!--https://docs.microsoft.com/en-us/visualstudio/msbuild/customize-your-build?view=vs-2019#use-case-multi-level-merging -->
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.targets', '$(MSBuildThisFileDirectory)../'))" />
 
+  <!-- Native apphost generation. -->
+  <Import Project="$(MSBuildThisFileDirectory)AppHostOnly.targets" Condition="'$(UseMicrosoftTestingPlatformRunner)' == 'true'" />
+
 </Project>

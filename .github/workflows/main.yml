@@ -132,6 +132,10 @@ jobs:
       - name: Restore
         run: dotnet restore
 
+      - name: Create native apphosts
+        run: dotnet msbuild . -t:CreateAppHosts -p:Configuration=Release
+        if: matrix.os != 'windows-latest'
+
       # Run all tests
       - run: dotnet test --no-restore --no-build -c Release
         if: matrix.os == 'windows-latest'
