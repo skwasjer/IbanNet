@@ -15,6 +15,9 @@
   <!-- Must be early enough for SDK evaluation -->
   <PropertyGroup Condition="'$(IsTestProject)' == 'true'">
     <OutputType>Exe</OutputType>
+
+    <!-- Enable MTP CLI experience, instead of xunit -->
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
   </PropertyGroup>
 
   <PropertyGroup>

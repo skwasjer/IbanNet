@@ -61,5 +61,7 @@ To run the tests:
 dotnet test IbanNet.sln
 ```
 
+> IbanNet uses xUnit v3 with MTP v2. In Rider/ReSharper, disable MTP test discovery and keep xUnit metadata discovery enabled to avoid duplicate or inconsistent test discovery. The .NET CLI uses MTP and is unaffected.
+
 For instructions on running benchmarks, see the [benchmark documentation](test/IbanNet.Benchmark/BenchmarkResults.md).
 
