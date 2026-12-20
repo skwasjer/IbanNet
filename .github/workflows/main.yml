@@ -129,10 +129,13 @@ jobs:
         with:
           name: build
 
+      - name: Restore
+        run: dotnet restore
+
       # Run all tests
-      - run: dotnet test --no-restore --no-build -c Release -- xUnit.AppDomain=denied
+      - run: dotnet test --no-restore --no-build -c Release
         if: matrix.os == 'windows-latest'
-      - run: dotnet test --no-restore --no-build -c Release --filter Category!=PublicApi -- xUnit.AppDomain=denied
+      - run: dotnet test --no-restore --no-build -c Release -- --filter-query "/[Category!=PublicApi]"
         if: matrix.os != 'windows-latest'
 
   pack:

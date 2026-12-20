@@ -11,7 +11,6 @@ on:
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   DOTNET_NOLOGO: true
-  coverlet-version: 6.0.4
   dotnet-version: |
     11.0.x
     10.0.x
@@ -52,15 +51,6 @@ jobs:
       - name: Install Sonar scanner
         run: dotnet tool install --global dotnet-sonarscanner
 
-      - name: Install Coverlet
-        shell: pwsh
-        run: |
-          $testProjects = Get-ChildItem -Path test -Filter "*Tests.csproj" -Recurse
-          foreach ($project in $testProjects) {
-            dotnet add $project.FullName package coverlet.msbuild --version ${{ env.coverlet-version }}
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
-
       - name: Sonar Cloud login (OIDC → temp API key)
         uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
         id: sonar-auth
@@ -83,7 +73,7 @@ jobs:
             "/k:$env:SONAR_PROJECT_KEY"
             "/o:$env:SONAR_ORGANIZATION"
             '/d:sonar.host.url=https://sonarcloud.io'
-            '/d:sonar.cs.opencover.reportsPaths=**/*opencover.xml'
+            '/d:sonar.cs.cobertura.reportsPaths=**/*.cobertura.xml'
             '/d:sonar.scanner.skipJreProvisioning=true'
           )
           if ($env:SONAR_PR_NUMBER) {
@@ -99,12 +89,12 @@ jobs:
       - name: Collect coverage
         shell: pwsh
         run: |
-          dotnet test -c Release /p:CollectCoverage=true /p:CoverletOutputFormat=opencover /p:ExcludeByFile="test/**/*.cs" /p:VerifyPublicApi=false -- xUnit.AppDomain=denied
+          dotnet test -c Release -- --coverage --coverage-output-format cobertura --coverage-settings .github/coverage.settings
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-          $coverageReports = Get-ChildItem -Path . -Filter "*opencover.xml" -Recurse -File
+          $coverageReports = Get-ChildItem -Path . -Filter "*.cobertura.xml" -Recurse -File
           if ($coverageReports.Count -eq 0) {
-            throw 'No OpenCover reports were generated for SonarCloud analysis.'
+            throw 'No Cobertura reports were generated for SonarCloud analysis.'
           }
           $coverageReports | ForEach-Object { Write-Host "Found coverage report: $($_.FullName)" }
 
