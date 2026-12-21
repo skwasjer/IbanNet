@@ -1,15 +1,8 @@
 ﻿using IbanNet;
+using IbanNet.Registry;
 using IbanNet.Validation.Rules;
 
-var validatorOptions = new IbanValidatorOptions
-{
-    Rules =
-    {
-        new AcceptCountryRule(new[] { "NL", "DE" })
-    }
-};
-
-var validator = new IbanValidator(validatorOptions);
+var validator = new IbanValidator(IbanRegistry.Default, [new AcceptCountryRule(["NL", "DE"])]);
 
 TryValidate("NL91ABNA0417164300");
 TryValidate("BE68539007547034"); // Not allowed

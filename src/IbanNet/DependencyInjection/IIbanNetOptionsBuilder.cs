@@ -1,10 +1,13 @@
 ﻿using System.ComponentModel;
 
+#pragma warning disable CS0618
+
 namespace IbanNet.DependencyInjection;
 
 /// <summary>
 /// Describes the options builder for IbanNet, that can be implemented by dependency injection frameworks.
 /// </summary>
+[Obsolete("Register IIbanRegistryProvider and IIbanValidationRule services instead. This interface will be removed in a future major release.")]
 public interface IIbanNetOptionsBuilder : IFluentInterface
 {
     /// <summary>
@@ -15,3 +18,5 @@ public interface IIbanNetOptionsBuilder : IFluentInterface
     [EditorBrowsable(EditorBrowsableState.Never)]
     IIbanNetOptionsBuilder Configure(Action<DependencyResolverAdapter, IbanValidatorOptions> configure);
 }
+
+#pragma warning restore CS0618

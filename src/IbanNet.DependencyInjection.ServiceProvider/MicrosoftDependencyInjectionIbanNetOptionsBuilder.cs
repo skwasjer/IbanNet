@@ -1,6 +1,8 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
+#pragma warning disable CS0618
+
 namespace IbanNet.DependencyInjection.ServiceProvider;
 
 internal class MicrosoftDependencyInjectionIbanNetOptionsBuilder : IIbanNetOptionsBuilder
@@ -31,3 +33,5 @@ internal class MicrosoftDependencyInjectionIbanNetOptionsBuilder : IIbanNetOptio
         return this;
     }
 }
+
+#pragma warning restore CS0618

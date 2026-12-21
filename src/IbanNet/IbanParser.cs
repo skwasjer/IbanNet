@@ -23,10 +23,7 @@ public sealed class IbanParser : IIbanParser
             throw new ArgumentNullException(nameof(registry));
         }
 
-        _ibanValidator = new IbanValidator(new IbanValidatorOptions
-        {
-            Registry = registry
-        });
+        _ibanValidator = new IbanValidator(registry);
     }
 
     /// <inheritdoc />

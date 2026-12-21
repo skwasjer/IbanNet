@@ -1,4 +1,5 @@
-﻿using IbanNet.Registry;
+﻿using System.Reflection;
+using IbanNet.Registry;
 
 namespace IbanNet;
 
@@ -21,5 +22,25 @@ public class IbanValidatorOptionsTests
     public void Rules_should_default_to_empty_list()
     {
         _sut.Rules.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Legacy_options_apis_should_be_marked_obsolete()
+    {
+        // Act
+        ObsoleteAttribute? optionsAttribute = typeof(IbanValidatorOptions).GetCustomAttribute<ObsoleteAttribute>();
+        ObsoleteAttribute? constructorAttribute = typeof(IbanValidator).GetConstructor([typeof(IbanValidatorOptions)])!
+            .GetCustomAttribute<ObsoleteAttribute>();
+        ObsoleteAttribute? propertyAttribute = typeof(IbanValidator).GetProperty("Options")!
+            .GetCustomAttribute<ObsoleteAttribute>();
+        Type builderType = typeof(IbanValidatorOptions).Assembly.GetType("IbanNet.DependencyInjection.IIbanNetOptionsBuilder", true)!;
+        Type builderExtensionsType = typeof(IbanValidatorOptions).Assembly.GetType("IbanNet.DependencyInjection.IbanNetOptionsBuilderExtensions", true)!;
+
+        // Assert
+        optionsAttribute.Should().NotBeNull();
+        constructorAttribute.Should().NotBeNull();
+        propertyAttribute.Should().NotBeNull();
+        builderType.GetCustomAttribute<ObsoleteAttribute>().Should().NotBeNull();
+        builderExtensionsType.GetCustomAttribute<ObsoleteAttribute>().Should().NotBeNull();
     }
 }

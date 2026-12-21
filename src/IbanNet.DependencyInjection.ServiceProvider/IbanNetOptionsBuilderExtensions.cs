@@ -2,12 +2,15 @@
 using IbanNet.Validation.Rules;
 using Microsoft.Extensions.DependencyInjection;
 
+#pragma warning disable CS0618
+
 namespace IbanNet.DependencyInjection.ServiceProvider;
 
 /// <summary>
 /// Extensions for <see cref="IIbanNetOptionsBuilder" />.
 /// </summary>
 [EditorBrowsable(EditorBrowsableState.Never)]
+[Obsolete("Register IIbanRegistryProvider and IIbanValidationRule services instead. These extensions will be removed in a future major release.")]
 public static class IbanNetOptionsBuilderExtensions
 {
     /// <summary>
@@ -60,3 +63,5 @@ public static class IbanNetOptionsBuilderExtensions
         );
     }
 }
+
+#pragma warning restore CS0618

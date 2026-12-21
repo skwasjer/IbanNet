@@ -1,8 +1,11 @@
 ﻿using System.ComponentModel;
 using IbanNet.Registry;
+using IbanNet.Validation.Rules;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+
+#pragma warning disable CS0618
 
 namespace IbanNet.DependencyInjection.ServiceProvider;
 
@@ -38,22 +41,14 @@ public static class ServiceCollectionExtensions
         services.AddOptions();
 
         services.TryAddSingleton<DependencyResolverAdapter, ServiceProviderDependencyResolverAdapter>();
-        services.TryAddSingleton<IIbanRegistry>(s =>
-        {
-            IIbanRegistry registry = s.GetRequiredService<IOptions<IbanValidatorOptions>>().Value.Registry;
-            if (!preserveCurrentRegistry)
-            {
-                IbanRegistry.Current = registry;
-            }
-
-            return registry;
-        });
+        AddRegistryRegistration(services, preserveCurrentRegistry);
         services.TryAddSingleton<IIbanParser>(s => new IbanParser(s.GetRequiredService<IIbanRegistry>()));
         services.TryAddSingleton<IIbanGenerator, IbanGenerator>();
         services.TryAddSingleton<IIbanValidator>(s =>
         {
             IbanValidatorOptions options = s.GetRequiredService<IOptions<IbanValidatorOptions>>().Value;
-            return new IbanValidator(options);
+            IIbanRegistry registry = s.GetRequiredService<IIbanRegistry>();
+            return new IbanValidator(registry, options.Rules.Concat(s.GetServices<IIbanValidationRule>()));
         });
 
         return services;
@@ -65,6 +60,7 @@ public static class ServiceCollectionExtensions
     /// <param name="services">The service collection.</param>
     /// <param name="configure">The options builder.</param>
     /// <returns>The service collection extended with IbanNet services.</returns>
+    [Obsolete("Use AddIbanNet() and register IIbanRegistryProvider and IIbanValidationRule services instead. This overload will be removed in a future major release.")]
     public static IServiceCollection AddIbanNet(this IServiceCollection services, Action<IIbanNetOptionsBuilder> configure)
     {
         return services.AddIbanNet(configure, false);
@@ -77,6 +73,7 @@ public static class ServiceCollectionExtensions
     /// <param name="configure">The options builder.</param>
     /// <param name="preserveCurrentRegistry"><see langword="true" /> to preserve <see cref="IbanRegistry.Current" />, or <see langword="false" /> to replace it with the configured registry.</param>
     /// <returns>The service collection extended with IbanNet services.</returns>
+    [Obsolete("Use AddIbanNet(preserveCurrentRegistry) and register IIbanRegistryProvider and IIbanValidationRule services instead. This overload will be removed in a future major release.")]
     public static IServiceCollection AddIbanNet(this IServiceCollection services, Action<IIbanNetOptionsBuilder> configure, bool preserveCurrentRegistry)
     {
         if (configure is null)
@@ -91,4 +88,125 @@ public static class ServiceCollectionExtensions
 
         return services;
     }
+
+    private static void AddRegistryRegistration(IServiceCollection services, bool preserveCurrentRegistry)
+    {
+        if (services.Any(descriptor => descriptor.ServiceType == typeof(RegistryRegistrationMarker)))
+        {
+            return;
+        }
+
+        ServiceDescriptor[] directRegistryDescriptors = services
+            .Where(descriptor => descriptor.ServiceType == typeof(IIbanRegistry))
+            .ToArray();
+        foreach (ServiceDescriptor descriptor in directRegistryDescriptors)
+        {
+            services.Remove(descriptor);
+        }
+
+        if (directRegistryDescriptors.Length == 0)
+        {
+            services.AddSingleton<IIbanRegistry>(serviceProvider => CreateConfiguredRegistry(serviceProvider, preserveCurrentRegistry));
+        }
+        else
+        {
+            ServiceLifetime lifetime = directRegistryDescriptors.Length == 1
+                ? directRegistryDescriptors[0].Lifetime
+                : ServiceLifetime.Singleton;
+            services.Add(new ServiceDescriptor(
+                typeof(IIbanRegistry),
+                serviceProvider => CreateDirectRegistry(serviceProvider, directRegistryDescriptors, preserveCurrentRegistry),
+                lifetime
+            ));
+        }
+
+        services.AddSingleton<RegistryRegistrationMarker>();
+    }
+
+    private static IIbanRegistry CreateConfiguredRegistry(IServiceProvider serviceProvider, bool preserveCurrentRegistry)
+    {
+        IbanValidatorOptions options = serviceProvider.GetRequiredService<IOptions<IbanValidatorOptions>>().Value;
+        IIbanRegistry configuredRegistry = options.Registry
+            ?? throw new InvalidOperationException("The configured IIbanRegistry cannot be null.");
+        IIbanRegistryProvider[] registeredProviders = serviceProvider.GetServices<IIbanRegistryProvider>().ToArray();
+
+        IIbanRegistry registry;
+        if (options.RegistryUsesProviderSource)
+        {
+            IIbanRegistryProvider[] configuredProviders = configuredRegistry.Providers.ToArray();
+            registry = registeredProviders.Length == 0
+                ? configuredRegistry
+                : new IbanRegistry(configuredProviders.Concat(registeredProviders));
+        }
+        else if (options.RegistryWasExplicitlyConfigured)
+        {
+            if (registeredProviders.Length > 0)
+            {
+                throw new InvalidOperationException("A directly configured IIbanRegistry cannot be combined with IIbanRegistryProvider services.");
+            }
+
+            registry = configuredRegistry;
+        }
+        else
+        {
+            registry = registeredProviders.Length == 0
+                ? configuredRegistry
+                : new IbanRegistry(registeredProviders);
+        }
+
+        return SetCurrentRegistry(registry, preserveCurrentRegistry);
+    }
+
+    private static IIbanRegistry CreateDirectRegistry(
+        IServiceProvider serviceProvider,
+        ServiceDescriptor[] descriptors,
+        bool preserveCurrentRegistry)
+    {
+        IbanValidatorOptions options = serviceProvider.GetRequiredService<IOptions<IbanValidatorOptions>>().Value;
+        bool hasProviderServices = serviceProvider.GetServices<IIbanRegistryProvider>().Any();
+        bool hasLegacyDirectRegistry = options.RegistryWasExplicitlyConfigured && !options.RegistryUsesProviderSource;
+
+        if (descriptors.Length != 1 || hasProviderServices || options.RegistryUsesProviderSource || hasLegacyDirectRegistry)
+        {
+            throw new InvalidOperationException("A directly registered IIbanRegistry cannot be combined with provider services, another direct registry, or a separately configured registry.");
+        }
+
+        ServiceDescriptor descriptor = descriptors[0];
+        IIbanRegistry registry;
+        if (descriptor.ImplementationInstance is IIbanRegistry instance)
+        {
+            registry = instance;
+        }
+        else if (descriptor.ImplementationFactory is not null)
+        {
+            registry = descriptor.ImplementationFactory(serviceProvider) as IIbanRegistry
+                ?? throw new InvalidOperationException("The IIbanRegistry registration factory returned null or an incompatible service.");
+        }
+        else if (descriptor.ImplementationType is not null)
+        {
+            registry = (IIbanRegistry)ActivatorUtilities.GetServiceOrCreateInstance(serviceProvider, descriptor.ImplementationType);
+        }
+        else
+        {
+            throw new InvalidOperationException("The IIbanRegistry registration is invalid.");
+        }
+
+        return SetCurrentRegistry(registry, preserveCurrentRegistry);
+    }
+
+    private static IIbanRegistry SetCurrentRegistry(IIbanRegistry registry, bool preserveCurrentRegistry)
+    {
+        if (!preserveCurrentRegistry)
+        {
+            IbanRegistry.Current = registry;
+        }
+
+        return registry;
+    }
+
+    private sealed class RegistryRegistrationMarker
+    {
+    }
 }
+
+#pragma warning restore CS0618

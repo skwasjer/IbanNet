@@ -166,6 +166,39 @@ public class IbanValidatorTests
         }
     }
 
+    public class Given_multiple_custom_rules : IbanValidatorTests
+    {
+        [Fact]
+        public void When_validating_should_run_custom_rules_in_registration_order_after_built_in_rules()
+        {
+            var executionOrder = new List<string>();
+            IIbanValidationRule firstRule = Substitute.For<IIbanValidationRule>();
+            firstRule.Validate(Arg.Any<ValidationRuleContext>())
+                .Returns(callInfo =>
+                {
+                    callInfo.Arg<ValidationRuleContext>().Country.Should().NotBeNull();
+                    executionOrder.Add("first");
+                    return ValidationRuleResult.Success;
+                });
+            IIbanValidationRule secondRule = Substitute.For<IIbanValidationRule>();
+            secondRule.Validate(Arg.Any<ValidationRuleContext>())
+                .Returns(callInfo =>
+                {
+                    callInfo.Arg<ValidationRuleContext>().Country.Should().NotBeNull();
+                    executionOrder.Add("second");
+                    return ValidationRuleResult.Success;
+                });
+            var sut = new IbanValidator(IbanRegistry.Default, [firstRule, secondRule]);
+
+            // Act
+            ValidationResult result = sut.Validate("NL91ABNA0417164300");
+
+            // Assert
+            result.IsValid.Should().BeTrue();
+            executionOrder.Should().Equal("first", "second");
+        }
+    }
+
     public class Given_multiple_providers : IbanValidatorTests
     {
         private readonly IbanValidator _sut;
