@@ -65,7 +65,7 @@ public sealed class IbanBuilder : IBankAccountBuilder
         try
         {
             bban = _bbanBuilder.Build();
-            if (!_country.Iban.Pattern.Tokens.Any())
+            if (_country.Iban.Pattern.Tokens.Count == 0)
             {
                 throw new InvalidOperationException(string.Format(
                     CultureInfo.CurrentCulture,

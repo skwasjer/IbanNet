@@ -73,7 +73,7 @@ public sealed class BbanBuilder : IBankAccountBuilder
                 throw new InvalidOperationException(Resources.Exception_Builder_The_country_is_required);
             }
 
-            if (!_country.Bban.Pattern.Tokens.Any())
+            if (_country.Bban.Pattern.Tokens.Count == 0)
             {
                 throw new InvalidOperationException(string.Format(
                     CultureInfo.CurrentCulture,
