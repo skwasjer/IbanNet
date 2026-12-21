@@ -13,7 +13,9 @@ public class IbanParserTests
     protected IbanParserTests()
     {
         _ibanValidatorStub = IbanValidatorStub.Create();
+#pragma warning disable CS0618
         _sut = new IbanParser(_ibanValidatorStub);
+#pragma warning restore CS0618
     }
 
     public class Integration
@@ -22,7 +24,9 @@ public class IbanParserTests
 
         public Integration()
         {
+#pragma warning disable CS0618
             _sut = new IbanParser(new IbanValidator());
+#pragma warning restore CS0618
         }
 
         [Theory]
@@ -65,7 +69,9 @@ public class IbanParserTests
             IIbanValidator? ibanValidator = null;
 
             // Act
+#pragma warning disable CS0618
             Func<IbanParser> parser = () => new IbanParser(ibanValidator!);
+#pragma warning restore CS0618
 
             // Assert
             parser.Should()

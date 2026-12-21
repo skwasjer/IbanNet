@@ -52,6 +52,8 @@ public sealed class IbanTypeConverter : TypeConverter
 
         // Request validator from service provider if available.
         IIbanValidator validator = (IIbanValidator?)services?.GetService(typeof(IIbanValidator)) ?? Iban.Validator;
+#pragma warning disable CS0618
         return new IbanParser(validator);
+#pragma warning restore CS0618
     }
 }

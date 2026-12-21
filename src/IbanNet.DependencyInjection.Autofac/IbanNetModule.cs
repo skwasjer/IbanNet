@@ -50,7 +50,9 @@ internal class IbanNetModule : Module
 
         builder
             .RegisterType<IbanParser>()
+#pragma warning disable CS0618
             .UsingConstructor(() => new IbanParser((IIbanValidator)null!))
+#pragma warning restore CS0618
             .As<IIbanParser>()
             .IfNotRegistered(typeof(IIbanParser))
             .SingleInstance();

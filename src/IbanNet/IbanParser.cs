@@ -32,7 +32,9 @@ public sealed class IbanParser : IIbanParser
     /// <summary>
     /// Initializes a new instance of the <see cref="IbanParser" /> class using specified <paramref name="ibanValidator" />.
     /// </summary>
-    /// <param name="ibanValidator"></param>
+    /// <param name="ibanValidator">The validator.</param>
+    /// <remarks>Use the registry constructor for parsing with built-in rules, and <see cref="IIbanValidator.Validate" /> for application-specific validation.</remarks>
+    [Obsolete("Use IbanParser(IIbanRegistry) for parsing with built-in rules, and IIbanValidator.Validate for application-specific validation. This constructor will be removed in a future major release.")]
     public IbanParser(IIbanValidator ibanValidator)
     {
         _ibanValidator = ibanValidator ?? throw new ArgumentNullException(nameof(ibanValidator));

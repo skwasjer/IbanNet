@@ -139,7 +139,9 @@ public class IbanTests
 
         public When_comparing_for_equality()
         {
+#pragma warning disable CS0618
             var ibanParser = new IbanParser(IbanValidatorStub.Create());
+#pragma warning restore CS0618
 
             _iban = ibanParser.Parse(TestValues.ValidIban);
             _equalIban = ibanParser.Parse(TestValues.ValidIbanPartitioned);
@@ -220,7 +222,9 @@ public class IbanTests
 
         public When_comparing_for_inequality()
         {
+#pragma warning disable CS0618
             var ibanParser = new IbanParser(IbanValidatorStub.Create());
+#pragma warning restore CS0618
 
             _iban = ibanParser.Parse(TestValues.ValidIban);
             _equalIban = ibanParser.Parse(TestValues.ValidIbanPartitioned);

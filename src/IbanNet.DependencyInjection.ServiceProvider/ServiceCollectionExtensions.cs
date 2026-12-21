@@ -39,7 +39,9 @@ public static class ServiceCollectionExtensions
 
         services.TryAddSingleton<DependencyResolverAdapter, ServiceProviderDependencyResolverAdapter>();
         services.TryAddSingleton(s => s.GetRequiredService<IOptions<IbanValidatorOptions>>().Value.Registry);
+#pragma warning disable CS0618
         services.TryAddSingleton<IIbanParser>(s => new IbanParser(s.GetRequiredService<IIbanValidator>()));
+#pragma warning restore CS0618
         services.TryAddSingleton<IIbanGenerator, IbanGenerator>();
         services.TryAddSingleton<IIbanValidator>(s =>
         {

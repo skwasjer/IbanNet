@@ -139,6 +139,9 @@ namespace IbanNet
     }
     public sealed class IbanParser : IbanNet.IIbanParser
     {
+        [System.Obsolete("Use IbanParser(IIbanRegistry) for parsing with built-in rules, and IIbanValidator" +
+            ".Validate for application-specific validation. This constructor will be removed " +
+            "in a future major release.")]
         public IbanParser(IbanNet.IIbanValidator ibanValidator) { }
         public IbanParser(IbanNet.Registry.IIbanRegistry registry) { }
         public IbanNet.Iban Parse(string value) { }
