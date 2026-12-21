@@ -1,16 +1,13 @@
-﻿using IbanNet.Registry.Swift;
+﻿using System.Globalization;
+using IbanNet.Registry.Swift;
 using IbanNet.Registry.Wikipedia;
+using TestHelpers;
 
 namespace IbanNet.Registry;
 
 public class IbanRegistryTests
 {
-    private readonly IbanRegistry _sut;
-
-    public IbanRegistryTests()
-    {
-        _sut = new IbanRegistry { Providers = { new SwiftRegistryProvider() } };
-    }
+    private readonly IbanRegistry _sut = new() { Providers = { new SwiftRegistryProvider() } };
 
     [Fact]
     public void When_definitions_are_loaded_should_contain_exactly_n_items()
@@ -26,7 +23,7 @@ public class IbanRegistryTests
     {
         _sut.TryGetValue(countryCode, out IbanCountry? country).Should().BeTrue();
         country.Should().NotBeNull();
-        country!.TwoLetterISORegionName.Should().Be(countryCode.ToUpperInvariant());
+        country.TwoLetterISORegionName.Should().Be(countryCode.ToUpperInvariant());
     }
 
     [Fact]
@@ -84,6 +81,28 @@ public class IbanRegistryTests
         countryCodes.Should().BeInAscendingOrder();
     }
 
+    [Fact]
+    public void Registry_should_be_ordered_by_country_code_using_ordinal_comparison()
+    {
+        using var cultureScope = new CultureScope(CultureInfo.GetCultureInfo("en-US"), uiCulture: false);
+        var reg = new IbanRegistry
+        {
+            Providers =
+            {
+                new IbanRegistryListProvider([
+                    new IbanCountry("ZA"),
+                    new IbanCountry("ÅA")
+                ])
+            }
+        };
+
+        // Act
+        string[] countryCodes = [.. reg.Select(c => c.TwoLetterISORegionName)];
+
+        // Assert
+        countryCodes.Should().Equal("ZA", "ÅA");
+    }
+
     [Theory]
     [InlineData("NL")]
     [InlineData("FR", "DE")]
@@ -107,7 +126,7 @@ public class IbanRegistryTests
         sut.Should().HaveCount(countryCodes.Length, "all countries should have been filtered out, and only have " + string.Join(",", countryCodes));
         foreach (string expectedCountryCode in countryCodes)
         {
-            IbanCountry? expectedCountry = providers
+            IbanCountry expectedCountry = providers
                 .SelectMany(p => p.Where(cc => cc.TwoLetterISORegionName == expectedCountryCode))
                 .First();
             sut.TryGetValue(expectedCountryCode, out IbanCountry? resolvedCountry)
