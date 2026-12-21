@@ -44,7 +44,7 @@ public class IbanRegistry : IIbanRegistry
     /// <inheritdoc />
     public IEnumerator<IbanCountry> GetEnumerator()
     {
-        return Dictionary.Values.OrderBy(c => c.TwoLetterISORegionName).GetEnumerator();
+        return Dictionary.Values.OrderBy(c => c.TwoLetterISORegionName, StringComparer.OrdinalIgnoreCase).GetEnumerator();
     }
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
