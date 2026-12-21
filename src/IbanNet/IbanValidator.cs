@@ -97,7 +97,7 @@ public sealed class IbanValidator : IIbanValidator
         var context = new ValidationRuleContext(iban ?? string.Empty);
         ErrorResult? error = null;
 
-#if NET8_0_OR_GREATER
+#if NET10_0_OR_GREATER
         foreach (ref readonly IIbanValidationRule rule in CollectionsMarshal.AsSpan(_rules))
 #else
         foreach (IIbanValidationRule rule in _rules)

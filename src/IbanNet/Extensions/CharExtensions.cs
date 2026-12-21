@@ -11,7 +11,7 @@ internal static class CharExtensions
 {
     extension(char)
     {
-#if !NET8_0_OR_GREATER
+#if !NET10_0_OR_GREATER
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static bool IsInRange(char c, char min, char max)
         {

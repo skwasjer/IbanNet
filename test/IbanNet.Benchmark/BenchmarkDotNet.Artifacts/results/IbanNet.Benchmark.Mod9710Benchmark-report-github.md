@@ -12,14 +12,14 @@ Intel Core i7-8700K CPU 3.70GHz (Coffee Lake), 1 CPU, 12 logical and 6 physical 
 ```
 | Method | Job                | Runtime            | buffer           | Mean     | Error    | StdDev   | Ratio | RatioSD | Allocated | Alloc Ratio |
 |------- |------------------- |------------------- |----------------- |---------:|---------:|---------:|------:|--------:|----------:|------------:|
-| Test   | .NET 10.0          | .NET 10.0          | 0123456789012345 | 18.38 ns | 0.114 ns | 0.107 ns |  1.00 |    0.01 |         - |          NA |
-| Test   | .NET 8.0           | .NET 8.0           | 0123456789012345 | 19.89 ns | 0.355 ns | 0.297 ns |  1.08 |    0.02 |         - |          NA |
-| Test   | .NET Framework 4.8 | .NET Framework 4.8 | 0123456789012345 | 26.73 ns | 0.115 ns | 0.096 ns |  1.45 |    0.01 |         - |          NA |
+| Test   | .NET 10.0          | .NET 10.0          | 0123456789012345 | 18.49 ns | 0.312 ns | 0.260 ns |  1.00 |    0.02 |         - |          NA |
+| Test   | .NET 8.0           | .NET 8.0           | 0123456789012345 | 20.61 ns | 0.388 ns | 0.363 ns |  1.11 |    0.02 |         - |          NA |
+| Test   | .NET Framework 4.8 | .NET Framework 4.8 | 0123456789012345 | 27.61 ns | 0.409 ns | 0.342 ns |  1.49 |    0.03 |         - |          NA |
 |        |                    |                    |                  |          |          |          |       |         |           |             |
-| Test   | .NET 10.0          | .NET 10.0          | 01234567ABCDEFGH | 23.01 ns | 0.200 ns | 0.177 ns |  1.00 |    0.01 |         - |          NA |
-| Test   | .NET 8.0           | .NET 8.0           | 01234567ABCDEFGH | 32.09 ns | 0.264 ns | 0.247 ns |  1.39 |    0.01 |         - |          NA |
-| Test   | .NET Framework 4.8 | .NET Framework 4.8 | 01234567ABCDEFGH | 35.74 ns | 0.452 ns | 0.423 ns |  1.55 |    0.02 |         - |          NA |
+| Test   | .NET 10.0          | .NET 10.0          | 01234567ABCDEFGH | 24.05 ns | 0.463 ns | 0.411 ns |  1.00 |    0.02 |         - |          NA |
+| Test   | .NET 8.0           | .NET 8.0           | 01234567ABCDEFGH | 32.88 ns | 0.192 ns | 0.150 ns |  1.37 |    0.02 |         - |          NA |
+| Test   | .NET Framework 4.8 | .NET Framework 4.8 | 01234567ABCDEFGH | 36.59 ns | 0.264 ns | 0.234 ns |  1.52 |    0.03 |         - |          NA |
 |        |                    |                    |                  |          |          |          |       |         |           |             |
-| Test   | .NET 10.0          | .NET 10.0          | ABCDEFGHIJKLMNOP | 23.05 ns | 0.189 ns | 0.147 ns |  1.00 |    0.01 |         - |          NA |
-| Test   | .NET 8.0           | .NET 8.0           | ABCDEFGHIJKLMNOP | 24.60 ns | 0.266 ns | 0.249 ns |  1.07 |    0.01 |         - |          NA |
-| Test   | .NET Framework 4.8 | .NET Framework 4.8 | ABCDEFGHIJKLMNOP | 40.94 ns | 0.270 ns | 0.239 ns |  1.78 |    0.01 |         - |          NA |
+| Test   | .NET 10.0          | .NET 10.0          | ABCDEFGHIJKLMNOP | 24.01 ns | 0.303 ns | 0.269 ns |  1.00 |    0.02 |         - |          NA |
+| Test   | .NET 8.0           | .NET 8.0           | ABCDEFGHIJKLMNOP | 26.34 ns | 0.511 ns | 0.453 ns |  1.10 |    0.02 |         - |          NA |
+| Test   | .NET Framework 4.8 | .NET Framework 4.8 | ABCDEFGHIJKLMNOP | 41.77 ns | 0.412 ns | 0.385 ns |  1.74 |    0.02 |         - |          NA |

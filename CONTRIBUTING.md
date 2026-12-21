@@ -44,10 +44,10 @@ For changes that address core functionality or would require breaking changes (e
 
 Building/developing IbanNet requires:
 
-- .NET SDK 8 or later, plus the targeting packs for the supported target frameworks
+- .NET SDK 10 or later, plus the targeting packs for the supported target frameworks
 - Visual Studio 2026 or later (when using Visual Studio)
 - [T4 templating](https://docs.microsoft.com/en-us/visualstudio/modeling/code-generation-and-t4-text-templates?view=vs-2022) support (only if updating registry providers)
-- For the minimum test targets, .NET 8 and the .NET Framework 4.7.2 targeting pack
+- For the minimum test targets, .NET 10 and the .NET Framework 4.7.2 targeting pack
 
 To build the solution from the repository root:
 

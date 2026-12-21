@@ -1,4 +1,4 @@
-﻿#if NET8_0_OR_GREATER || NETSTANDARD2_1_OR_GREATER
+﻿#if NET10_0_OR_GREATER || NETSTANDARD2_1_OR_GREATER
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using IbanNet.Registry;

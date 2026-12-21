@@ -3,7 +3,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using IbanNet.Registry.Swift;
-#if NET8_0_OR_GREATER
+#if NET10_0_OR_GREATER
 using System.Collections.Frozen;
 #endif
 
@@ -105,7 +105,7 @@ public class IbanRegistry : IIbanRegistry
         }
     }
 
-#if NET8_0_OR_GREATER
+#if NET10_0_OR_GREATER
     private static FrozenDictionary<string, IbanCountry> Freeze(IEnumerable<KeyValuePair<string, IbanCountry>> dictionary)
     {
         return dictionary.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
