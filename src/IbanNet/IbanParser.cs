@@ -10,7 +10,7 @@ namespace IbanNet;
 /// </summary>
 public sealed class IbanParser : IIbanParser
 {
-    private readonly IIbanValidator _ibanValidator;
+    private readonly IbanValidator _ibanValidator;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="IbanParser" /> class using specified <paramref name="registry" />.
@@ -27,15 +27,6 @@ public sealed class IbanParser : IIbanParser
         {
             Registry = registry
         });
-    }
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="IbanParser" /> class using specified <paramref name="ibanValidator" />.
-    /// </summary>
-    /// <param name="ibanValidator"></param>
-    public IbanParser(IIbanValidator ibanValidator)
-    {
-        _ibanValidator = ibanValidator ?? throw new ArgumentNullException(nameof(ibanValidator));
     }
 
     /// <inheritdoc />

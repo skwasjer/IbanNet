@@ -3,61 +3,67 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using IbanNet.Registry;
+using IbanNet.Registry.Patterns;
 using TestHelpers;
 
 namespace IbanNet.Json;
 
-[Collection(nameof(SetsStaticValidator))]
+[Collection(nameof(SetsCurrentRegistry))]
 public class IbanJsonConverterTests
 {
     [Fact]
-    public void When_creating_default_instance_it_should_use_static_validator()
+    public void When_creating_default_instance_it_should_use_current_registry()
     {
-        const string ibanStr = "NL91ABNA0417164300";
-        IIbanValidator validatorStub = IbanValidatorStub.Create();
+        (IbanRegistry registry, Iban expected) = CreateCustomRegistryAndIban();
 
-        ReadOnlySpan<byte> buffer = Encoding.UTF8.GetBytes($"\"{ibanStr}\"");
-        var reader = new Utf8JsonReader(buffer);
-        reader.Read();
-
-        Iban.Validator = validatorStub;
+        IIbanRegistry previousRegistry = IbanRegistry.Current;
         try
         {
+            IbanRegistry.Current = registry;
+            ReadOnlySpan<byte> buffer = Encoding.UTF8.GetBytes($"\"{expected}\"");
+            var reader = new Utf8JsonReader(buffer);
+            reader.Read();
             var sut = new IbanJsonConverter();
 
             // Act
-            sut.Read(ref reader, typeof(Iban), new JsonSerializerOptions());
+            Iban? actual = sut.Read(ref reader, typeof(Iban), new JsonSerializerOptions());
 
             // Assert
-            validatorStub.Received(1).Validate(ibanStr);
+            actual.Should().Be(expected);
+            actual.Country.Should().BeSameAs(registry["US"]);
         }
         finally
         {
-            Iban.Validator = null!;
+            IbanRegistry.Current = previousRegistry;
         }
     }
 
     [Fact]
-    public void Given_that_parser_is_used_when_creating_instance_it_should_use_parser()
+    public void Given_that_registry_is_injected_when_reading_it_should_use_parser_with_that_registry()
     {
-        const string ibanStr = "NL91ABNA0417164300";
+        (IbanRegistry currentRegistry, _) = CreateCustomRegistryAndIban();
+        IIbanRegistry previousRegistry = IbanRegistry.Current;
+        try
+        {
+            IbanRegistry.Current = currentRegistry;
+            var parser = new IbanParser(IbanRegistry.Default);
+            const string ibanStr = "NL91ABNA0417164300";
+            ReadOnlySpan<byte> buffer = Encoding.UTF8.GetBytes($"\"{ibanStr}\"");
+            var reader = new Utf8JsonReader(buffer);
+            reader.Read();
+            var sut = new IbanJsonConverter(parser);
 
-        IIbanParser parserMock = Substitute.For<IIbanParser>();
-        parserMock
-            .TryParse(Arg.Any<string>(), out Arg.Any<Iban?>())
-            .Returns(true);
+            // Act
+            Iban? actual = sut.Read(ref reader, typeof(Iban), new JsonSerializerOptions());
 
-        ReadOnlySpan<byte> buffer = Encoding.UTF8.GetBytes($"\"{ibanStr}\"");
-        var reader = new Utf8JsonReader(buffer);
-        reader.Read();
-
-        var sut = new IbanJsonConverter(parserMock);
-
-        // Act
-        sut.Read(ref reader, typeof(Iban), new JsonSerializerOptions());
-
-        // Assert
-        parserMock.Received(1).TryParse(ibanStr, out Arg.Any<Iban?>());
+            // Assert
+            actual.Should().NotBeNull();
+            actual.Country.Should().BeSameAs(IbanRegistry.Default["NL"]);
+        }
+        finally
+        {
+            IbanRegistry.Current = previousRegistry;
+        }
     }
 
     [Fact]
@@ -116,5 +122,16 @@ public class IbanJsonConverterTests
     }
 
     public record Payment(Iban BankAccountNumber, decimal Amount);
+
+    private static (IbanRegistry Registry, Iban Iban) CreateCustomRegistryAndIban()
+    {
+        IbanCountry country = TestValues.CreateUsCountry(tokens => new TestPattern(tokens));
+        var registry = new IbanRegistry
+        {
+            Providers = { new IbanRegistryListProvider([country]) }
+        };
+
+        return (registry, new IbanGenerator(registry, seed: 1).Generate("US"));
+    }
 }
 #endif

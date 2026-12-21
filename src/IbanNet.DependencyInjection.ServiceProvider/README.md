@@ -27,6 +27,8 @@ services
     );
 ```
 
+By default, the configured registry is assigned to `IbanRegistry.Current` when resolved. Pass `preserveCurrentRegistry: true` to retain the existing value.
+
 ## Other info
 
 - [Changelog](https://github.com/skwasjer/IbanNet/blob/main/CHANGELOG.md)

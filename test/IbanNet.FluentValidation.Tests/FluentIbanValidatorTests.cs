@@ -6,7 +6,7 @@ using TestHelpers;
 
 namespace IbanNet.FluentValidation;
 
-[Collection(nameof(SetsStaticValidator))]
+[Collection(nameof(SetsCurrentRegistry))]
 public class FluentIbanValidatorTests
 {
     private readonly IIbanValidator _ibanValidatorStub;

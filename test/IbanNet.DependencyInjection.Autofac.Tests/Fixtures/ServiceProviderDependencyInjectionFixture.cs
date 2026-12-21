@@ -5,11 +5,11 @@ namespace IbanNet.DependencyInjection.Autofac.Fixtures;
 
 public class AutofacDependencyInjectionFixture : DependencyInjectionFixture<ContainerBuilder, IComponentContext>
 {
-    private readonly bool _preserveStaticValidator;
+    private readonly bool _preserveCurrentRegistry;
 
-    public AutofacDependencyInjectionFixture(bool preserveStaticValidator)
+    public AutofacDependencyInjectionFixture(bool preserveCurrentRegistry)
     {
-        _preserveStaticValidator = preserveStaticValidator;
+        _preserveCurrentRegistry = preserveCurrentRegistry;
     }
 
     protected override ContainerBuilder CreateContainerBuilder()
@@ -19,7 +19,7 @@ public class AutofacDependencyInjectionFixture : DependencyInjectionFixture<Cont
 
     protected override void Configure(ContainerBuilder containerBuilder, Action<IIbanNetOptionsBuilder> configurer)
     {
-        containerBuilder.RegisterIbanNet(configurer, _preserveStaticValidator);
+        containerBuilder.RegisterIbanNet(configurer, _preserveCurrentRegistry);
     }
 
     protected override IComponentContext CreateContainer(ContainerBuilder containerBuilder)

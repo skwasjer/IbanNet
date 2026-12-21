@@ -1,9 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- Implement `IParsable<TSelf>` on Iban type in https://github.com/skwasjer/IbanNet/pull/138
-
 ## v6.3.1
 
 ### What's Changed
