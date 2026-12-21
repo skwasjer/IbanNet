@@ -139,7 +139,7 @@ public class IbanTests
 
         public When_comparing_for_equality()
         {
-            var ibanParser = new IbanParser(IbanValidatorStub.Create());
+            var ibanParser = new IbanParser(IbanRegistry.Default);
 
             _iban = ibanParser.Parse(TestValues.ValidIban);
             _equalIban = ibanParser.Parse(TestValues.ValidIbanPartitioned);
@@ -220,7 +220,7 @@ public class IbanTests
 
         public When_comparing_for_inequality()
         {
-            var ibanParser = new IbanParser(IbanValidatorStub.Create());
+            var ibanParser = new IbanParser(IbanRegistry.Default);
 
             _iban = ibanParser.Parse(TestValues.ValidIban);
             _equalIban = ibanParser.Parse(TestValues.ValidIbanPartitioned);
@@ -381,6 +381,7 @@ public class IbanTests
     }
 #endif
 
+    [Collection(nameof(SetsCurrentRegistry))]
     public sealed class When_parsing_iban : IbanTests
     {
         [Fact]
@@ -446,8 +447,74 @@ public class IbanTests
                 .Should()
                 .Be(TestValues.ValidIban, "the returned value should match the provided value");
         }
+
+        [Fact]
+        public void Given_that_current_registry_is_custom_when_parsing_it_should_use_that_registry()
+        {
+            IIbanRegistry previousRegistry = IbanRegistry.Current;
+            try
+            {
+                IbanCountry us = TestValues.CreateUsCountry(tokens => new TestPattern(tokens));
+                var registry = new IbanRegistry
+                {
+                    Providers = { new IbanRegistryListProvider([us]) }
+                };
+                IbanRegistry.Current = registry;
+                Iban expected = new IbanGenerator(registry, seed: 1).Generate("US");
+
+                // Act
+                var parsed = Iban.Parse(expected.ToString());
+                bool parsedFromUnregisteredCountry = Iban.TryParse(TestValues.ValidIban, out _);
+
+                // Assert
+                parsed.Country.Should().BeSameAs(us);
+                parsedFromUnregisteredCountry.Should().BeFalse();
+                IbanRegistry.Default.TryGetValue("US", out _).Should().BeFalse();
+                IbanRegistry.Default.TryGetValue("AD", out _).Should().BeTrue();
+            }
+            finally
+            {
+                IbanRegistry.Current = previousRegistry;
+            }
+        }
+
+#if NET10_0
+        [Fact]
+        public void IParsable_should_use_the_current_registry()
+        {
+            static Iban? Parse<T>(string? value) where T : IParsable<T>
+            {
+                T.TryParse(value, null, out T? parsed);
+                return parsed as Iban;
+            }
+
+            IIbanRegistry previousRegistry = IbanRegistry.Current;
+            try
+            {
+                IbanCountry us = TestValues.CreateUsCountry(tokens => new TestPattern(tokens));
+                var registry = new IbanRegistry
+                {
+                    Providers = { new IbanRegistryListProvider([us]) }
+                };
+                IbanRegistry.Current = registry;
+                Iban expected = new IbanGenerator(registry, seed: 1).Generate("US");
+
+                // Act
+                Iban? parsed = Parse<Iban>(expected.ToString());
+
+                // Assert
+                parsed.Should().NotBeNull();
+                parsed!.Country.Should().BeSameAs(us);
+            }
+            finally
+            {
+                IbanRegistry.Current = previousRegistry;
+            }
+        }
+#endif
     }
 
+    [Collection(nameof(SetsCurrentRegistry))]
     public sealed class When_trying_to_parse_iban : IbanTests
     {
         [Fact]
@@ -488,5 +555,4 @@ public class IbanTests
                 .Be(TestValues.ValidIban);
         }
     }
-
 }

@@ -28,6 +28,20 @@ public class IbanRegistry : IIbanRegistry
         Providers = new ReadOnlyCollection<IIbanRegistryProvider>([new SwiftRegistryProvider()])
     };
 
+    [DebuggerBrowsable(DebuggerBrowsableState.Never)]
+    private static IIbanRegistry _current = Default;
+
+    /// <summary>
+    /// Gets or sets the current IBAN registry used by static parsing and conversion fallbacks.
+    /// </summary>
+    /// <remarks>This is process-wide state. Use an explicitly injected registry for per-request or multi-tenant scenarios.</remarks>
+    [AllowNull]
+    public static IIbanRegistry Current
+    {
+        get => _current;
+        set => _current = value ?? Default;
+    }
+
     /// <summary>
     /// Initializes a new instance of <see cref="IbanRegistry" />.
     /// </summary>

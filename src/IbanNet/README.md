@@ -5,7 +5,7 @@ Additionally, IbanNet provides:
 - a builder to construct IBAN's from a Basic Bank Account Number (BBAN).
 - a generator to assist with (unit) testing.
 
-## Example with validator
+## Validating IBANs
 
 ```csharp
 IIbanValidator validator = new IbanValidator();
@@ -16,17 +16,31 @@ if (validationResult.IsValid)
 }
 ```
 
-## Example with `Iban` type
+## Parsing IBANs
 
 ```csharp
-Iban iban;
-IIbanParser parser = new IbanParser(IbanRegistry.Default);
-bool success = parser.TryParse("NL91 ABNA 0417 1643 00", out iban);
-if (success)
+Iban iban = Iban.Parse("NL91 ABNA 0417 1643 00");
+Console.WriteLine(iban.ToString(IbanFormat.Obfuscated)); // XXXXXXXXXXXXXX4300
+
+if (Iban.TryParse("NL91 ABNA 0417 1643 00", out Iban? parsed))
 {
-    Console.WriteLine(iban.ToString(IbanFormat.Obfuscated)); // XXXXXXXXXXXXXX4300
+    Console.WriteLine(parsed);
 }
 ```
+
+`Iban.Parse` and `Iban.TryParse` use `IbanRegistry.Current`, which defaults to `IbanRegistry.Default`. Setting it to a custom `IIbanRegistry` changes the registry used by these static methods process-wide.
+
+Given a configured `IIbanRegistry` instance named `customRegistry`, pass it to `IbanParser` to select it for that parser without changing `IbanRegistry.Current`:
+
+```csharp
+IIbanParser parser = new IbanParser(customRegistry);
+if (parser.TryParse("NL91 ABNA 0417 1643 00", out Iban? parsed))
+{
+    Console.WriteLine(parsed);
+}
+```
+
+Both approaches perform IBAN parsing with the built-in parsing rules. Use `IIbanValidator` separately when you need application-specific validation rules.
 
 ## Other info
 

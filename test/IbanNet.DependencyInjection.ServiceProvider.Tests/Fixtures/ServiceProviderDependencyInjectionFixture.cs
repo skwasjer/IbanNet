@@ -5,11 +5,11 @@ namespace IbanNet.DependencyInjection.ServiceProvider.Fixtures;
 
 public class ServiceProviderDependencyInjectionFixture : DependencyInjectionFixture<IServiceCollection, IServiceProvider>
 {
-    private readonly bool _preserveStaticValidator;
+    private readonly bool _preserveCurrentRegistry;
 
-    public ServiceProviderDependencyInjectionFixture(bool preserveStaticValidator)
+    public ServiceProviderDependencyInjectionFixture(bool preserveCurrentRegistry)
     {
-        _preserveStaticValidator = preserveStaticValidator;
+        _preserveCurrentRegistry = preserveCurrentRegistry;
     }
 
     protected override IServiceCollection CreateContainerBuilder()
@@ -19,7 +19,7 @@ public class ServiceProviderDependencyInjectionFixture : DependencyInjectionFixt
 
     protected override void Configure(IServiceCollection services, Action<IIbanNetOptionsBuilder> configurer)
     {
-        services.AddIbanNet(configurer, _preserveStaticValidator);
+        services.AddIbanNet(configurer, _preserveCurrentRegistry);
     }
 
     protected override IServiceProvider CreateContainer(IServiceCollection services)

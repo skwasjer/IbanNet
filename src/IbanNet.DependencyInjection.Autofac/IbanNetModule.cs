@@ -7,12 +7,12 @@ namespace IbanNet.DependencyInjection.Autofac;
 
 internal class IbanNetModule : Module
 {
-    private readonly bool _preserveStaticValidator;
+    private readonly bool _preserveCurrentRegistry;
     private readonly List<Action<IActivatingEventArgs<IbanValidatorOptions>>> _ibanValidatorOptionsHandlers;
 
-    public IbanNetModule(bool preserveStaticValidator)
+    public IbanNetModule(bool preserveCurrentRegistry)
     {
-        _preserveStaticValidator = preserveStaticValidator;
+        _preserveCurrentRegistry = preserveCurrentRegistry;
         _ibanValidatorOptionsHandlers = new List<Action<IActivatingEventArgs<IbanValidatorOptions>>>();
     }
 
@@ -44,13 +44,22 @@ internal class IbanNetModule : Module
             .SingleInstance();
 
         builder
-            .Register(context => context.Resolve<IbanValidatorOptions>().Registry)
+            .Register(context =>
+            {
+                IIbanRegistry registry = context.Resolve<IbanValidatorOptions>().Registry;
+                if (!_preserveCurrentRegistry)
+                {
+                    IbanRegistry.Current = registry;
+                }
+
+                return registry;
+            })
+            .As<IIbanRegistry>()
             .IfNotRegistered(typeof(IIbanRegistry))
             .SingleInstance();
 
         builder
             .RegisterType<IbanParser>()
-            .UsingConstructor(() => new IbanParser((IIbanValidator)null!))
             .As<IIbanParser>()
             .IfNotRegistered(typeof(IIbanParser))
             .SingleInstance();
@@ -65,13 +74,7 @@ internal class IbanNetModule : Module
             .Register(context =>
             {
                 IbanValidatorOptions options = context.Resolve<IbanValidatorOptions>();
-                var validator = new IbanValidator(options);
-                if (!_preserveStaticValidator)
-                {
-                    Iban.Validator = validator;
-                }
-
-                return validator;
+                return new IbanValidator(options);
             })
             .As<IIbanValidator>()
             .IfNotRegistered(typeof(IIbanValidator))

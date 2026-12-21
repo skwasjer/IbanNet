@@ -3,7 +3,7 @@ using TestHelpers.Fixtures;
 
 namespace TestHelpers.Specs;
 
-[Collection(nameof(SetsStaticValidator))]
+[Collection(nameof(SetsCurrentRegistry))]
 public abstract class DiSpec : SyncSpec<DependencyResolverAdapter>
 {
     protected DiSpec(IDependencyInjectionFixture fixture)

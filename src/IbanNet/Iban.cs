@@ -32,32 +32,9 @@ public sealed class Iban
     public const int MaxLength = 34;
 
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-    private static readonly Func<IIbanValidator> DefaultFactory = () => new IbanValidator();
-
-    [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private readonly string _iban;
-    [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-    private static Lazy<IIbanValidator> _validatorInstance = new(
-        DefaultFactory,
-        LazyThreadSafetyMode.ExecutionAndPublication
-    );
 
     private static readonly string HiddenFormat = new('*', 4);
-
-    /// <summary>
-    /// Gets or sets the <see cref="IIbanValidator" /> used to validate an IBAN.
-    /// <para>
-    /// Note: avoid using this member, it's only use case is allowing type conversion and may be obsolete in future.
-    /// </para>
-    /// </summary>
-    [AllowNull]
-    public static IIbanValidator Validator
-    {
-        get => _validatorInstance.Value;
-        set => _validatorInstance = value is null
-            ? new Lazy<IIbanValidator>(DefaultFactory, true)
-            : new Lazy<IIbanValidator>(() => value, true);
-    }
 
     internal Iban(string iban, IbanCountry ibanCountry, bool skipNormalize = false)
     {
@@ -289,21 +266,13 @@ public sealed class Iban
     /// <returns>An <see cref="Iban" /> if the <paramref name="s" /> is converted successfully.</returns>
     /// <exception cref="ArgumentNullException">Thrown when the specified <paramref name="s" /> is <see langword="null" />.</exception>
     /// <exception cref="IbanFormatException">Thrown when the specified <paramref name="s" /> is not a valid IBAN.</exception>
-    internal static Iban Parse(string s)
+    public static Iban Parse(string s)
     {
-        var parser = new IbanParser(IbanRegistry.Default);
+        var parser = new IbanParser(IbanRegistry.Current);
         return parser.Parse(s);
     }
 
 #if NET10_0_OR_GREATER
-    /// <summary>
-    /// Converts the specified <paramref name="s" /> into an <see cref="Iban" />.
-    /// </summary>
-    /// <param name="s">The IBAN value to parse.</param>
-    /// <param name="provider">An object that supplies culture-specific formatting information about <paramref name="s" />.</param>
-    /// <returns>An <see cref="Iban" /> if the <paramref name="s" /> is converted successfully.</returns>
-    /// <exception cref="ArgumentNullException">Thrown when the specified <paramref name="s" /> is <see langword="null" />.</exception>
-    /// <exception cref="IbanFormatException">Thrown when the specified <paramref name="s" /> is not a valid IBAN.</exception>
     static Iban IParsable<Iban>.Parse(string s, IFormatProvider? provider)
         => Parse(s);
 #endif
@@ -314,20 +283,13 @@ public sealed class Iban
     /// <param name="s">The IBAN value to parse.</param>
     /// <param name="result">The <see cref="Iban" /> if the <paramref name="s" /> is converted successfully.</param>
     /// <returns><see langword="true" /> if the <paramref name="s" /> is converted successfully, or <see langword="false" /> otherwise</returns>
-    internal static bool TryParse(string? s, [NotNullWhen(true)] out Iban? result)
+    public static bool TryParse(string? s, [NotNullWhen(true)] out Iban? result)
     {
-        var parser = new IbanParser(IbanRegistry.Default);
+        var parser = new IbanParser(IbanRegistry.Current);
         return parser.TryParse(s, out result);
     }
 
 #if NET10_0_OR_GREATER
-    /// <summary>
-    /// Tries to convert the specified <paramref name="s" /> into an <see cref="Iban" />.
-    /// </summary>
-    /// <param name="s">The IBAN value to parse.</param>
-    /// <param name="provider">An object that supplies culture-specific formatting information about <paramref name="s" />.</param>
-    /// <param name="result">The <see cref="Iban" /> if the <paramref name="s" /> is converted successfully.</param>
-    /// <returns><see langword="true" /> if the <paramref name="s" /> is converted successfully, or <see langword="false" /> otherwise</returns>
     static bool IParsable<Iban>.TryParse(string? s, IFormatProvider? provider, [NotNullWhen(true)] out Iban? result)
         => TryParse(s, out result);
 #endif

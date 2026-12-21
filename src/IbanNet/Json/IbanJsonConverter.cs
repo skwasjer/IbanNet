@@ -13,10 +13,10 @@ public sealed class IbanJsonConverter : JsonConverter<Iban>
     private readonly IIbanParser _ibanParser;
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="IbanJsonConverter" /> class using the <see cref="IbanRegistry.Default" />.
+    /// Initializes a new instance of the <see cref="IbanJsonConverter" /> class using the <see cref="IbanRegistry.Current" />.
     /// </summary>
     public IbanJsonConverter()
-        : this(new IbanParser(Iban.Validator))
+        : this(new IbanParser(IbanRegistry.Current))
     {
     }
 
