@@ -93,7 +93,7 @@ jobs:
       - name: Collect coverage
         shell: pwsh
         run: |
-          dotnet test -c Release -- --coverage --coverage-output-format cobertura --coverage-settings .github/coverage.settings
+          dotnet test -c Release -- --coverage --coverage-output-format cobertura --coverage-settings test/coverage-settings.xml
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
           $coverageReports = Get-ChildItem -Path . -Filter "*.cobertura.xml" -Recurse -File
