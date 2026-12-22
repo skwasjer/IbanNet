@@ -4,7 +4,7 @@ using TestHelpers;
 
 namespace IbanNet.DataAnnotations;
 
-[Collection(nameof(SetsStaticValidator))]
+[Collection(nameof(SetsCurrentRegistry))]
 public class IbanAttributeTests
 {
     private readonly IServiceProvider _serviceProviderMock;

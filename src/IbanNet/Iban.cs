@@ -32,31 +32,51 @@ public sealed class Iban
     public const int MaxLength = 34;
 
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-    private static readonly Func<IIbanValidator> DefaultFactory = () => new IbanValidator();
+    private readonly string _iban;
 
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-    private readonly string _iban;
+    private static readonly object ValidatorSyncObject = new();
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-    private static Lazy<IIbanValidator> _validatorInstance = new(
-        DefaultFactory,
-        LazyThreadSafetyMode.ExecutionAndPublication
-    );
+    private static readonly Lazy<IIbanValidator> DefaultValidator = new(() => new IbanValidator());
+    [DebuggerBrowsable(DebuggerBrowsableState.Never)]
+    private static IIbanValidator? _validator;
 
     private static readonly string HiddenFormat = new('*', 4);
 
     /// <summary>
-    /// Gets or sets the <see cref="IIbanValidator" /> used to validate an IBAN.
-    /// <para>
-    /// Note: avoid using this member, it's only use case is allowing type conversion and may be obsolete in future.
-    /// </para>
+    /// Gets or sets the legacy validator used by converter fallbacks.
     /// </summary>
+    /// <remarks>Use <see cref="IbanRegistry.Current" /> to configure the registry used by static parsing.</remarks>
+    [Obsolete("Use IbanRegistry.Current to configure the registry used by parsing and conversion.")]
     [AllowNull]
     public static IIbanValidator Validator
     {
-        get => _validatorInstance.Value;
-        set => _validatorInstance = value is null
-            ? new Lazy<IIbanValidator>(DefaultFactory, true)
-            : new Lazy<IIbanValidator>(() => value, true);
+        get
+        {
+            lock (ValidatorSyncObject)
+            {
+                return _validator ?? DefaultValidator.Value;
+            }
+        }
+        set
+        {
+            lock (ValidatorSyncObject)
+            {
+                _validator = value;
+            }
+        }
+    }
+
+    internal static IIbanParser CreateDefaultParser()
+    {
+        lock (ValidatorSyncObject)
+        {
+            return _validator is null
+                ? new IbanParser(IbanRegistry.Current)
+#pragma warning disable CS0618
+                : new IbanParser(_validator);
+#pragma warning restore CS0618
+        }
     }
 
     internal Iban(string iban, IbanCountry ibanCountry, bool skipNormalize = false)
@@ -289,9 +309,9 @@ public sealed class Iban
     /// <returns>An <see cref="Iban" /> if the <paramref name="s" /> is converted successfully.</returns>
     /// <exception cref="ArgumentNullException">Thrown when the specified <paramref name="s" /> is <see langword="null" />.</exception>
     /// <exception cref="IbanFormatException">Thrown when the specified <paramref name="s" /> is not a valid IBAN.</exception>
-    internal static Iban Parse(string s)
+    public static Iban Parse(string s)
     {
-        var parser = new IbanParser(IbanRegistry.Default);
+        var parser = new IbanParser(IbanRegistry.Current);
         return parser.Parse(s);
     }
 
@@ -314,9 +334,9 @@ public sealed class Iban
     /// <param name="s">The IBAN value to parse.</param>
     /// <param name="result">The <see cref="Iban" /> if the <paramref name="s" /> is converted successfully.</param>
     /// <returns><see langword="true" /> if the <paramref name="s" /> is converted successfully, or <see langword="false" /> otherwise</returns>
-    internal static bool TryParse(string? s, [NotNullWhen(true)] out Iban? result)
+    public static bool TryParse(string? s, [NotNullWhen(true)] out Iban? result)
     {
-        var parser = new IbanParser(IbanRegistry.Default);
+        var parser = new IbanParser(IbanRegistry.Current);
         return parser.TryParse(s, out result);
     }
 

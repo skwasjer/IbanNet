@@ -44,7 +44,17 @@ internal class IbanNetModule : Module
             .SingleInstance();
 
         builder
-            .Register(context => context.Resolve<IbanValidatorOptions>().Registry)
+            .Register(context =>
+            {
+                IIbanRegistry registry = context.Resolve<IbanValidatorOptions>().Registry;
+                if (!_preserveStaticValidator)
+                {
+                    IbanRegistry.Current = registry;
+                }
+
+                return registry;
+            })
+            .As<IIbanRegistry>()
             .IfNotRegistered(typeof(IIbanRegistry))
             .SingleInstance();
 
@@ -67,10 +77,13 @@ internal class IbanNetModule : Module
             .Register(context =>
             {
                 IbanValidatorOptions options = context.Resolve<IbanValidatorOptions>();
+                options.Registry = context.Resolve<IIbanRegistry>();
                 var validator = new IbanValidator(options);
                 if (!_preserveStaticValidator)
                 {
+#pragma warning disable CS0618
                     Iban.Validator = validator;
+#pragma warning restore CS0618
                 }
 
                 return validator;

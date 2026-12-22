@@ -1,21 +1,17 @@
-﻿using System.Globalization;
-using IbanNet.Registry;
+﻿using IbanNet.Registry;
 using IbanNet.Validation.Results;
+using IbanNet.Validation.Rules;
 using TestHelpers;
 
 namespace IbanNet;
 
 public class IbanParserTests
 {
-    private readonly IIbanValidator _ibanValidatorStub;
     private readonly IbanParser _sut;
 
     protected IbanParserTests()
     {
-        _ibanValidatorStub = IbanValidatorStub.Create();
-#pragma warning disable CS0618
-        _sut = new IbanParser(_ibanValidatorStub);
-#pragma warning restore CS0618
+        _sut = new IbanParser(IbanRegistry.Default);
     }
 
     public class Integration
@@ -24,9 +20,7 @@ public class IbanParserTests
 
         public Integration()
         {
-#pragma warning disable CS0618
-            _sut = new IbanParser(new IbanValidator());
-#pragma warning restore CS0618
+            _sut = new IbanParser(IbanRegistry.Default);
         }
 
         [Theory]
@@ -120,11 +114,11 @@ public class IbanParserTests
             IbanFormatException ex = act.Should().Throw<IbanFormatException>("the provided value was invalid").Which;
             ex.Result.Should().BeEquivalentTo(new ValidationResult
             {
-                Error = new IllegalCharactersResult(0),
+                Error = new IllegalCountryCodeCharactersResult(0),
                 AttemptedValue = TestValues.InvalidIban
             });
             ex.InnerException.Should().BeNull();
-            ex.Message.Should().Be(Resources.IllegalCharactersResult);
+            ex.Message.Should().Be(Resources.IllegalCountryCodeCharactersResult);
         }
 
         [Theory]
@@ -135,16 +129,12 @@ public class IbanParserTests
         public void Given_that_iban_contains_whitespace_or_lowercase_when_parsing_it_should_succeed(string iban)
         {
             const string expectedNormalizedIban = "NL91ABNA0417164300";
-            _ibanValidatorStub
-                .Validate(Arg.Any<string>())
-                .Returns(new ValidationResult { AttemptedValue = iban, Country = new IbanCountry("NL") });
 
             // Act
             Iban actual = _sut.Parse(iban);
 
             // Assert
             actual.ToString().Should().Be(expectedNormalizedIban);
-            _ibanValidatorStub.Received(1).Validate(expectedNormalizedIban);
         }
 
         [Fact]
@@ -166,38 +156,18 @@ public class IbanParserTests
         }
 
         [Fact]
-        public void With_value_that_fails_custom_rule_should_throw()
+        public void With_custom_validation_rule_it_should_not_apply_the_rule_while_parsing()
         {
+            IIbanValidationRule customRule = Substitute.For<IIbanValidationRule>();
+            customRule.Validate(Arg.Any<ValidationRuleContext>()).Returns(new ErrorResult("Custom message"));
+
             // Act
-            Action act = () => _sut.Parse(TestValues.IbanForCustomRuleFailure);
+            ValidationResult customValidationResult = new IbanValidator(IbanRegistry.Default, [customRule]).Validate(TestValues.ValidIban);
+            Iban actual = _sut.Parse(TestValues.ValidIban);
 
             // Assert
-            IbanFormatException ex = act.Should().Throw<IbanFormatException>("the provided value was invalid").Which;
-            ex.Result.Should().BeEquivalentTo(new ValidationResult
-            {
-                Error = new ErrorResult("Custom message"),
-                AttemptedValue = TestValues.IbanForCustomRuleFailure
-            });
-            ex.InnerException.Should().BeNull();
-            ex.Message.Should().Be("Custom message");
-        }
-
-        [Fact]
-        public void With_value_that_causes_custom_rule_to_throw_should_rethrow()
-        {
-            // Act
-            Action act = () => _sut.Parse(TestValues.IbanForCustomRuleException);
-
-            // Assert
-            IbanFormatException ex = act.Should().Throw<IbanFormatException>("the provided value was invalid").Which;
-            ex.Result.Should().BeNull();
-            ex.InnerException.Should().NotBeNull();
-            ex.Message.Should().Be(string.Format(
-                CultureInfo.CurrentCulture,
-                Resources.IbanFormatException_The_value_0_is_not_a_valid_IBAN,
-                TestValues.IbanForCustomRuleException
-            ));
-            _ibanValidatorStub.Received(1).Validate(TestValues.IbanForCustomRuleException);
+            customValidationResult.IsValid.Should().BeFalse();
+            actual.ToString().Should().Be(TestValues.ValidIban);
         }
     }
 
@@ -223,8 +193,6 @@ public class IbanParserTests
             // Assert
             actual.Should().BeFalse("the provided value was invalid");
             iban.Should().BeNull("parsing did not succeed");
-
-            _ibanValidatorStub.Received(1).Validate(TestValues.InvalidIban);
         }
 
         [Fact]
@@ -241,8 +209,6 @@ public class IbanParserTests
                 .Which.ToString()
                 .Should()
                 .Be(TestValues.ValidIban);
-
-            _ibanValidatorStub.Received(1).Validate(TestValues.ValidIban);
         }
     }
 }

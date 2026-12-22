@@ -26,7 +26,7 @@ public static class ServiceCollectionExtensions
     /// Registers IbanNet services.
     /// </summary>
     /// <param name="services">The service collection.</param>
-    /// <param name="preserveStaticValidator"><see langword="true" /> to preserve the static validator in <see cref="Iban.Validator" />, or <see langword="false" /> to replace with the configured instance.</param>
+    /// <param name="preserveStaticValidator"><see langword="true" /> to preserve the existing static configuration; otherwise, update it to use the configured services.</param>
     /// <returns>The service collection extended with IbanNet services.</returns>
     public static IServiceCollection AddIbanNet(this IServiceCollection services, bool preserveStaticValidator)
     {
@@ -38,7 +38,16 @@ public static class ServiceCollectionExtensions
         services.AddOptions();
 
         services.TryAddSingleton<DependencyResolverAdapter, ServiceProviderDependencyResolverAdapter>();
-        services.TryAddSingleton(s => s.GetRequiredService<IOptions<IbanValidatorOptions>>().Value.Registry);
+        services.TryAddSingleton<IIbanRegistry>(s =>
+        {
+            IIbanRegistry registry = s.GetRequiredService<IOptions<IbanValidatorOptions>>().Value.Registry;
+            if (!preserveStaticValidator)
+            {
+                IbanRegistry.Current = registry;
+            }
+
+            return registry;
+        });
 #pragma warning disable CS0618
         services.TryAddSingleton<IIbanParser>(s => new IbanParser(s.GetRequiredService<IIbanValidator>()));
 #pragma warning restore CS0618
@@ -46,6 +55,7 @@ public static class ServiceCollectionExtensions
         services.TryAddSingleton<IIbanValidator>(s =>
         {
             IbanValidatorOptions options = s.GetRequiredService<IOptions<IbanValidatorOptions>>().Value;
+            options.Registry = s.GetRequiredService<IIbanRegistry>();
             var validator = new IbanValidator(options);
             if (!preserveStaticValidator)
             {
@@ -74,7 +84,7 @@ public static class ServiceCollectionExtensions
     /// </summary>
     /// <param name="services">The service collection.</param>
     /// <param name="configure">The options builder.</param>
-    /// <param name="preserveStaticValidator"><see langword="true" /> to preserve the static validator in <see cref="Iban.Validator" />, or <see langword="false" /> to replace with the configured instance.</param>
+    /// <param name="preserveStaticValidator"><see langword="true" /> to preserve the existing static configuration; otherwise, update it to use the configured services.</param>
     /// <returns>The service collection extended with IbanNet services.</returns>
     public static IServiceCollection AddIbanNet(this IServiceCollection services, Action<IIbanNetOptionsBuilder> configure, bool preserveStaticValidator)
     {

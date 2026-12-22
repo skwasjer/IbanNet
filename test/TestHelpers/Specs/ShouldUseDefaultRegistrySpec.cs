@@ -6,7 +6,6 @@ namespace TestHelpers.Specs;
 
 public abstract class ShouldUseDefaultRegistrySpec : DiSpec
 {
-    private IIbanValidator _initialValidator = default!;
 
     protected ShouldUseDefaultRegistrySpec(IDependencyInjectionFixture fixture)
         : base(fixture)
@@ -15,7 +14,6 @@ public abstract class ShouldUseDefaultRegistrySpec : DiSpec
 
     protected override void Given()
     {
-        _initialValidator = Iban.Validator;
         Fixture.Configure(_ => { });
     }
 
@@ -23,8 +21,8 @@ public abstract class ShouldUseDefaultRegistrySpec : DiSpec
     public void Given_registry_is_not_configured_when_resolving_it_should_not_throw()
     {
         // Act & assert
-        Func<IIbanValidator> act2 = () => Subject.GetRequiredService<IIbanValidator>();
-        act2.Should()
+        Func<IIbanValidator> act = () => Subject.GetRequiredService<IIbanValidator>();
+        act.Should()
             .NotThrow("it should use default registry if none is set")
             .Which.Should()
             .NotBeNull()
@@ -35,10 +33,4 @@ public abstract class ShouldUseDefaultRegistrySpec : DiSpec
             .BeEquivalentTo(IbanRegistry.Default, opts => opts.WithStrictOrdering());
     }
 
-    [Fact]
-    public void When_resolving_it_should_not_preserve_static_validator()
-    {
-        IIbanValidator validator = Subject.GetRequiredService<IIbanValidator>();
-        validator.Should().NotBeSameAs(_initialValidator);
-    }
 }

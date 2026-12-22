@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel;
 using System.Globalization;
+using IbanNet.Registry;
 
 namespace IbanNet.TypeConverters;
 
@@ -50,10 +51,19 @@ public sealed class IbanTypeConverter : TypeConverter
             return parser;
         }
 
-        // Request validator from service provider if available.
-        IIbanValidator validator = (IIbanValidator?)services?.GetService(typeof(IIbanValidator)) ?? Iban.Validator;
+        // Request validator from service provider if available to preserve legacy custom-rule behavior.
+        if (services?.GetService(typeof(IIbanValidator)) is IIbanValidator validator)
+        {
 #pragma warning disable CS0618
-        return new IbanParser(validator);
+            return new IbanParser(validator);
 #pragma warning restore CS0618
+        }
+
+        if (services?.GetService(typeof(IIbanRegistry)) is IIbanRegistry registry)
+        {
+            return new IbanParser(registry);
+        }
+
+        return Iban.CreateDefaultParser();
     }
 }

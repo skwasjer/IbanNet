@@ -26,6 +26,8 @@ container
     );
 ```
 
+By default, the configured registry is assigned to `IbanRegistry.Current` when resolved. For 6.x source compatibility, pass `preserveStaticValidator: true` to preserve the existing static configuration, including the legacy `Iban.Validator`.
+
 ## Other info
 
 - [Changelog](https://github.com/skwasjer/IbanNet/blob/main/CHANGELOG.md)

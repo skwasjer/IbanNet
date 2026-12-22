@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel;
 using Autofac;
+using IbanNet.Registry;
 
 namespace IbanNet.DependencyInjection.Autofac;
 
@@ -13,7 +14,7 @@ public static class AutofacRegistrationExtensions
     /// Registers IbanNet services.
     /// </summary>
     /// <param name="containerBuilder">The container builder.</param>
-    /// <param name="preserveStaticValidator"><see langword="true" /> to preserve the static validator in <see cref="Iban.Validator" />, or <see langword="false" /> to replace with the configured instance.</param>
+    /// <param name="preserveStaticValidator"><see langword="true" /> to preserve <see cref="Iban.Validator" /> and <see cref="IbanRegistry.Current" />, or <see langword="false" /> to replace them with the configured services.</param>
     /// <returns>The container builder so that additional calls can be chained.</returns>
     public static ContainerBuilder RegisterIbanNet(this ContainerBuilder containerBuilder, bool preserveStaticValidator = false)
     {
@@ -25,7 +26,7 @@ public static class AutofacRegistrationExtensions
     /// </summary>
     /// <param name="containerBuilder">The container builder.</param>
     /// <param name="configure">The options builder.</param>
-    /// <param name="preserveStaticValidator"><see langword="true" /> to preserve the static validator in <see cref="Iban.Validator" />, or <see langword="false" /> to replace with the configured instance.</param>
+    /// <param name="preserveStaticValidator"><see langword="true" /> to preserve <see cref="Iban.Validator" /> and <see cref="IbanRegistry.Current" />, or <see langword="false" /> to replace them with the configured services.</param>
     /// <returns>The container builder so that additional calls can be chained.</returns>
     public static ContainerBuilder RegisterIbanNet(this ContainerBuilder containerBuilder, Action<IIbanNetOptionsBuilder> configure, bool preserveStaticValidator = false)
     {

@@ -5,9 +5,30 @@ using TestHelpers;
 
 namespace IbanNet.Registry;
 
+[Collection(nameof(SetsCurrentRegistry))]
 public class IbanRegistryTests
 {
     private readonly IbanRegistry _sut = new() { Providers = { new SwiftRegistryProvider() } };
+
+    [Fact]
+    public void Setting_current_registry_to_null_should_restore_the_default_registry()
+    {
+        IIbanRegistry previousRegistry = IbanRegistry.Current;
+        try
+        {
+            IbanRegistry.Current = new IbanRegistry();
+
+            // Act
+            IbanRegistry.Current = null;
+
+            // Assert
+            IbanRegistry.Current.Should().BeSameAs(IbanRegistry.Default);
+        }
+        finally
+        {
+            IbanRegistry.Current = previousRegistry;
+        }
+    }
 
     [Fact]
     public void When_definitions_are_loaded_should_contain_exactly_n_items()

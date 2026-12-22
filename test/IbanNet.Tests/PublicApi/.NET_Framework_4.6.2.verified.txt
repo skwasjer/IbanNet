@@ -107,6 +107,8 @@ namespace IbanNet
         public string Bban { get; }
         public string? BranchIdentifier { get; }
         public IbanNet.Registry.IbanCountry Country { get; }
+        [System.Obsolete("Use IbanRegistry.Current to configure the registry used by parsing and conversion" +
+            ".")]
         public static IbanNet.IIbanValidator Validator { get; set; }
         public bool Equals(IbanNet.Iban? other) { }
         public override bool Equals(object? obj) { }
@@ -114,6 +116,8 @@ namespace IbanNet
         public override string ToString() { }
         public string ToString(IbanNet.IbanFormat format) { }
         public string ToString(string? format) { }
+        public static IbanNet.Iban Parse(string s) { }
+        public static bool TryParse(string? s, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out IbanNet.Iban? result) { }
         public static bool operator !=(IbanNet.Iban left, IbanNet.Iban right) { }
         public static bool operator ==(IbanNet.Iban left, IbanNet.Iban right) { }
     }
@@ -136,6 +140,9 @@ namespace IbanNet
     }
     public sealed class IbanParser : IbanNet.IIbanParser
     {
+        [System.Obsolete("Use IbanParser(IIbanRegistry) for parsing with built-in rules, and IIbanValidator" +
+            ".Validate for application-specific validation. This constructor will be removed " +
+            "in a future major release.")]
         public IbanParser(IbanNet.IIbanValidator ibanValidator) { }
         public IbanParser(IbanNet.Registry.IIbanRegistry registry) { }
         public IbanNet.Iban Parse(string value) { }
@@ -210,6 +217,7 @@ namespace IbanNet.Registry
         public int Count { get; }
         public IbanNet.Registry.IbanCountry this[string twoLetterISORegionName] { get; }
         public System.Collections.Generic.IList<IbanNet.Registry.IIbanRegistryProvider> Providers { get; }
+        public static IbanNet.Registry.IIbanRegistry Current { get; set; }
         public static IbanNet.Registry.IbanRegistry Default { get; }
         public System.Collections.Generic.IEnumerator<IbanNet.Registry.IbanCountry> GetEnumerator() { }
         public bool TryGetValue(string twoLetterISORegionName, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out IbanNet.Registry.IbanCountry? country) { }

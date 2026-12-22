@@ -24,7 +24,7 @@ Additionally, IbanNet provides:
 | `IbanNet.FluentValidation` | [![NuGet](https://img.shields.io/nuget/v/IbanNet.FluentValidation.svg)](https://www.nuget.org/packages/IbanNet.FluentValidation/) [![NuGet](https://img.shields.io/nuget/dt/IbanNet.FluentValidation.svg)](https://www.nuget.org/packages/IbanNet.FluentValidation/) | [Documentation](../../wiki/IbanNet.FluentValidation) |
 
 
-## Example with validator
+## Validating IBANs
 
 ```csharp
 IIbanValidator validator = new IbanValidator();
@@ -35,17 +35,31 @@ if (validationResult.IsValid)
 }
 ```
 
-## Example with `Iban` type
+## Parsing IBANs
 
 ```csharp
-Iban iban;
-IIbanParser parser = new IbanParser(IbanRegistry.Default);
-bool success = parser.TryParse("NL91 ABNA 0417 1643 00", out iban);
-if (success)
+Iban iban = Iban.Parse("NL91 ABNA 0417 1643 00");
+Console.WriteLine(iban.ToString(IbanFormat.Obfuscated)); // XXXXXXXXXXXXXX4300
+
+if (Iban.TryParse("NL91 ABNA 0417 1643 00", out Iban? parsed))
 {
-    Console.WriteLine(iban.ToString(IbanFormat.Obfuscated)); // XXXXXXXXXXXXXX4300
+    Console.WriteLine(parsed);
 }
 ```
+
+`Iban.Parse` and `Iban.TryParse` use the process-wide `IbanRegistry.Current`, which defaults to `IbanRegistry.Default`.
+
+For explicit registry selection without changing `Current`, pass a configured registry to `IbanParser`:
+
+```csharp
+IIbanParser parser = new IbanParser(customRegistry);
+if (parser.TryParse("NL91 ABNA 0417 1643 00", out Iban? parsed))
+{
+    Console.WriteLine(parsed);
+}
+```
+
+Both approaches use built-in parsing rules; use `IIbanValidator` for application-specific validation. DI integrations set the configured registry as `Current` by default; see their package READMEs.
 
 ### Contributions
 
