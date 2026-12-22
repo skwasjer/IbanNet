@@ -149,7 +149,7 @@ namespace IbanNet.Registry
     public interface IIbanRegistry : System.Collections.Generic.IEnumerable<IbanNet.Registry.IbanCountry>, System.Collections.Generic.IReadOnlyCollection<IbanNet.Registry.IbanCountry>, System.Collections.IEnumerable
     {
         IbanNet.Registry.IbanCountry this[string twoLetterISORegionName] { get; }
-        System.Collections.Generic.IList<IbanNet.Registry.IIbanRegistryProvider> Providers { get; }
+        System.Collections.Generic.IReadOnlyList<IbanNet.Registry.IIbanRegistryProvider> Providers { get; }
         bool TryGetValue(string twoLetterISORegionName, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out IbanNet.Registry.IbanCountry? country);
     }
     public interface IIbanRegistryProvider : System.Collections.Generic.IEnumerable<IbanNet.Registry.IbanCountry>, System.Collections.Generic.IReadOnlyCollection<IbanNet.Registry.IbanCountry>, System.Collections.IEnumerable { }
@@ -185,7 +185,7 @@ namespace IbanNet.Registry
         public IbanRegistry(System.Collections.Generic.IEnumerable<IbanNet.Registry.IIbanRegistryProvider> providers) { }
         public int Count { get; }
         public IbanNet.Registry.IbanCountry this[string twoLetterISORegionName] { get; }
-        public System.Collections.Generic.IList<IbanNet.Registry.IIbanRegistryProvider> Providers { get; }
+        public System.Collections.Generic.IReadOnlyList<IbanNet.Registry.IIbanRegistryProvider> Providers { get; }
         public static IbanNet.Registry.IIbanRegistry Current { get; set; }
         public static IbanNet.Registry.IbanRegistry Default { get; }
         public System.Collections.Generic.IEnumerator<IbanNet.Registry.IbanCountry> GetEnumerator() { }

@@ -16,17 +16,14 @@ public class IbanRegistry : IIbanRegistry
 {
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private IReadOnlyDictionary<string, IbanCountry>? _dictionary;
+    private readonly IReadOnlyList<IIbanRegistryProvider> _providers;
     private readonly Func<IbanCountry, bool>? _filter;
     private readonly object _syncObject = new();
 
     /// <summary>
     /// Gets the default IBAN registry initialized with all the built-in countries.
     /// </summary>
-    public static IbanRegistry Default { get; } = new()
-    {
-        // Read-only, so default can not be modified.
-        Providers = new ReadOnlyCollection<IIbanRegistryProvider>([new SwiftRegistryProvider()])
-    };
+    public static IbanRegistry Default { get; } = new([new SwiftRegistryProvider()]);
 
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private static IIbanRegistry _current = Default;
@@ -47,19 +44,21 @@ public class IbanRegistry : IIbanRegistry
     /// </summary>
     // ReSharper disable once EmptyConstructor
     public IbanRegistry()
+        : this([])
     {
     }
 
     /// <summary>
     /// Initializes a new instance of <see cref="IbanRegistry" /> using the specified registry providers.
     /// </summary>
-    /// <param name="providers">The registry providers to use.</param>
+    /// <param name="providers">The registry providers to use. The sequence is copied and cannot be modified through the registry.</param>
     public IbanRegistry(IEnumerable<IIbanRegistryProvider> providers)
     {
-        Providers = providers?.ToList() ?? throw new ArgumentNullException(nameof(providers));
+        _providers = CreateReadOnlyProviders(providers);
     }
 
-    internal IbanRegistry(Func<IbanCountry, bool> filter)
+    internal IbanRegistry(Func<IbanCountry, bool> filter, IEnumerable<IIbanRegistryProvider> providers)
+        : this(providers)
     {
         _filter = filter ?? throw new ArgumentNullException(nameof(filter));
     }
@@ -76,10 +75,10 @@ public class IbanRegistry : IIbanRegistry
     public int Count => Dictionary.Count;
 
     /// <summary>
-    /// Gets the registry providers.
+    /// Gets a read-only snapshot of the registry providers.
     /// </summary>
-    /// <remarks>Note: after using any of the registry members (iow. getting country information), you can no longer modify this list.</remarks>
-    public IList<IIbanRegistryProvider> Providers { get; internal set; } = new List<IIbanRegistryProvider>();
+    /// <remarks>The returned list cannot be modified. Supply providers through the constructor that accepts a provider sequence.</remarks>
+    public IReadOnlyList<IIbanRegistryProvider> Providers => _providers;
 
     /// <inheritdoc />
     // ReSharper disable once InconsistentNaming
@@ -109,23 +108,19 @@ public class IbanRegistry : IIbanRegistry
                     return _dictionary;
                 }
 
-                var readOnlyProviders = new ReadOnlyCollection<IIbanRegistryProvider>(Providers.ToArray());
-                try
-                {
-                    IEnumerable<KeyValuePair<string, IbanCountry>> countries = readOnlyProviders
-                        .SelectMany(p => _filter is null ? p : p.Where(_filter))
-                        // In case of duplicate country codes, select the first.
-                        .GroupBy(c => c.TwoLetterISORegionName)
-                        .Select(g => new KeyValuePair<string, IbanCountry>(g.Key, g.First()));
-                    return _dictionary = Freeze(countries);
-                }
-                finally
-                {
-                    // Freeze providers, so that the collection can no longer be modified after hydrating the registry.
-                    Providers = readOnlyProviders;
-                }
+                IEnumerable<KeyValuePair<string, IbanCountry>> countries = Providers
+                    .SelectMany(p => _filter is null ? p : p.Where(_filter))
+                    // In case of duplicate country codes, select the first.
+                    .GroupBy(c => c.TwoLetterISORegionName)
+                    .Select(g => new KeyValuePair<string, IbanCountry>(g.Key, g.First()));
+                return _dictionary = Freeze(countries);
             }
         }
+    }
+
+    private static ReadOnlyCollection<IIbanRegistryProvider> CreateReadOnlyProviders(IEnumerable<IIbanRegistryProvider> providers)
+    {
+        return new ReadOnlyCollection<IIbanRegistryProvider>(providers?.ToList() ?? throw new ArgumentNullException(nameof(providers)));
     }
 
 #if NET10_0_OR_GREATER

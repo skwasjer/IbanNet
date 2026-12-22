@@ -71,7 +71,7 @@ public class IbanGeneratorTests
         public void Given_that_countryCode_has_no_bban_pattern_when_generating_it_should_throw()
         {
             const string countryCode = "ZZ";
-            var registry = new IbanRegistry { Providers = { new IbanRegistryListProvider([new IbanCountry(countryCode)]) } };
+            var registry = new IbanRegistry([new IbanRegistryListProvider([new IbanCountry(countryCode)])]);
             var sut = new IbanGenerator(registry);
 
             // Act

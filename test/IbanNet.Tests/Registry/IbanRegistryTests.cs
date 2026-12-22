@@ -8,7 +8,7 @@ namespace IbanNet.Registry;
 [Collection(nameof(SetsCurrentRegistry))]
 public class IbanRegistryTests
 {
-    private readonly IbanRegistry _sut = new() { Providers = { new SwiftRegistryProvider() } };
+    private readonly IbanRegistry _sut = new([new SwiftRegistryProvider()]);
 
     [Fact]
     public void Setting_current_registry_to_null_should_restore_the_default_registry()
@@ -48,16 +48,17 @@ public class IbanRegistryTests
     }
 
     [Fact]
-    public void Given_that_registry_is_not_yet_hydrated_when_adding_provider_it_should_not_throw()
+    public void When_creating_registry_with_providers_it_should_expose_readonly_provider_list()
     {
-        var sut = new IbanRegistry { Providers = { new SwiftRegistryProvider() } };
+        var provider = new SwiftRegistryProvider();
+        var sut = new IbanRegistry([provider]);
 
         // Act
-        Action act = () => sut.Providers.Add(Substitute.For<IIbanRegistryProvider>());
+        Action act = () => ((IList<IIbanRegistryProvider>)sut.Providers).Add(Substitute.For<IIbanRegistryProvider>());
 
         // Assert
-        act.Should().NotThrow();
-        sut.Providers.Count.Should().Be(2);
+        act.Should().Throw<NotSupportedException>();
+        sut.Providers.Should().ContainSingle().Which.Should().BeSameAs(provider);
     }
 
     [Fact]
@@ -100,11 +101,11 @@ public class IbanRegistryTests
     [Fact]
     public void Given_that_registry_has_been_hydrated_when_adding_another_provider_it_should_throw()
     {
-        var sut = new IbanRegistry { Providers = { new SwiftRegistryProvider() } };
+        var sut = new IbanRegistry([new SwiftRegistryProvider()]);
 
         // Act
         sut.Count.Should().BeGreaterThan(0); // Hydrate
-        Action act = () => sut.Providers.Add(Substitute.For<IIbanRegistryProvider>());
+        Action act = () => ((IList<IIbanRegistryProvider>)sut.Providers).Add(Substitute.For<IIbanRegistryProvider>());
 
         // Assert
         act.Should()
@@ -113,24 +114,11 @@ public class IbanRegistryTests
         sut.Providers.Should().HaveCount(1);
     }
 
-    [Fact]
-    public void Given_that_registry_has_been_hydrated_when_adding_another_provider_to_the_list_reference_it_should_not_affect_the_provider_property()
-    {
-        var sut = new IbanRegistry { Providers = { new SwiftRegistryProvider() } };
-
-        // Act
-        IList<IIbanRegistryProvider> providerRef = sut.Providers;
-        sut.Count.Should().BeGreaterThan(0); // Hydrate
-        providerRef.Add(Substitute.For<IIbanRegistryProvider>());
-
-        // Assert
-        sut.Providers.Should().HaveCount(1);
-    }
 
     [Fact]
     public void Registry_should_be_ordered_by_country_code()
     {
-        var reg = new IbanRegistry { Providers = { new SwiftRegistryProvider() } };
+        var reg = new IbanRegistry([new SwiftRegistryProvider()]);
 
         // Act
         var countryCodes = reg.Select(c => c.TwoLetterISORegionName).ToList();
@@ -143,16 +131,12 @@ public class IbanRegistryTests
     public void Registry_should_be_ordered_by_country_code_using_ordinal_comparison()
     {
         using var cultureScope = new CultureScope(CultureInfo.GetCultureInfo("en-US"), uiCulture: false);
-        var reg = new IbanRegistry
-        {
-            Providers =
-            {
-                new IbanRegistryListProvider([
-                    new IbanCountry("ZA"),
-                    new IbanCountry("ÅA")
-                ])
-            }
-        };
+        var reg = new IbanRegistry([
+            new IbanRegistryListProvider([
+                new IbanCountry("ZA"),
+                new IbanCountry("ÅA")
+            ])
+        ]);
 
         // Act
         string[] countryCodes = [.. reg.Select(c => c.TwoLetterISORegionName)];
@@ -178,7 +162,7 @@ public class IbanRegistryTests
             });
 
         // Act
-        var sut = new IbanRegistry(filterMock) { Providers = providers };
+        var sut = new IbanRegistry(filterMock, providers);
 
         // Assert
         sut.Should().HaveCount(countryCodes.Length, "all countries should have been filtered out, and only have " + string.Join(",", countryCodes));
@@ -202,7 +186,7 @@ public class IbanRegistryTests
         Func<IbanCountry, bool>? filter = null;
 
         // Act
-        Func<IbanRegistry> act = () => new IbanRegistry(filter!);
+        Func<IbanRegistry> act = () => new IbanRegistry(filter!, Array.Empty<IIbanRegistryProvider>());
 
         // Assert
         act.Should()

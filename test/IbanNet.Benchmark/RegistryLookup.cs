@@ -42,13 +42,13 @@ public class RegistryLookup
                 return;
             }
 
-            _registry = new IbanRegistry { Providers = { _provider } };
+            _registry = new IbanRegistry([_provider]);
             _ = _registry.Count;
         }
 
         public IbanRegistry Registry => _isHydrated
             ? _registry
-            : new IbanRegistry { Providers = { _provider } };
+            : new IbanRegistry([_provider]);
 
         public override string ToString()
         {

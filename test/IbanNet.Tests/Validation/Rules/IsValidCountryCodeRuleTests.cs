@@ -9,13 +9,7 @@ public class IsValidCountryCodeRuleTests
     public void Given_no_country_code_when_validating_it_should_return_error()
     {
         var context = new ValidationRuleContext(string.Empty);
-        var sut = new IsValidCountryCodeRule(new IbanRegistry
-        {
-            Providers =
-            {
-                new IbanRegistryListProvider([])
-            }
-        });
+        var sut = new IsValidCountryCodeRule(new IbanRegistry([new IbanRegistryListProvider([])]));
 
         // Act
         ValidationRuleResult actual = sut.Validate(new ValidationRuleContext(string.Empty));
@@ -30,13 +24,7 @@ public class IsValidCountryCodeRuleTests
     {
         var context = new ValidationRuleContext("XX");
         var country = new IbanCountry("XX");
-        var sut = new IsValidCountryCodeRule(new IbanRegistry
-        {
-            Providers =
-            {
-                new IbanRegistryListProvider([country])
-            }
-        });
+        var sut = new IsValidCountryCodeRule(new IbanRegistry([new IbanRegistryListProvider([country])]));
 
         // Act
         ValidationRuleResult actual = sut.Validate(context);
@@ -52,13 +40,7 @@ public class IsValidCountryCodeRuleTests
     public void Given_unknown_country_code_when_validating_it_should_return_error()
     {
         var context = new ValidationRuleContext("XX");
-        var sut = new IsValidCountryCodeRule(new IbanRegistry
-        {
-            Providers =
-            {
-                new IbanRegistryListProvider([])
-            }
-        });
+        var sut = new IsValidCountryCodeRule(new IbanRegistry([new IbanRegistryListProvider([])]));
 
         // Act
         ValidationRuleResult actual = sut.Validate(new ValidationRuleContext("XX"));

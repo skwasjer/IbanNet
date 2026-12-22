@@ -1,6 +1,4 @@
-﻿using System.Collections.ObjectModel;
-
-namespace IbanNet.Registry;
+﻿namespace IbanNet.Registry;
 
 /// <summary>
 /// Extensions for <see cref="IIbanRegistry" />.
@@ -28,12 +26,7 @@ public static class IbanRegistryExtensions
             return registry;
         }
 
-        return new IbanRegistry(c => !countryCodes.Contains(c.TwoLetterISORegionName, StringComparer.OrdinalIgnoreCase))
-        {
-            Providers = registry.Providers.IsReadOnly
-                ? registry.Providers
-                : new ReadOnlyCollection<IIbanRegistryProvider>(registry.Providers)
-        };
+        return new IbanRegistry(c => !countryCodes.Contains(c.TwoLetterISORegionName, StringComparer.OrdinalIgnoreCase), registry.Providers);
     }
 
     /// <summary>
@@ -57,11 +50,6 @@ public static class IbanRegistryExtensions
             return registry;
         }
 
-        return new IbanRegistry(c => countryCodes.Contains(c.TwoLetterISORegionName, StringComparer.OrdinalIgnoreCase))
-        {
-            Providers = registry.Providers.IsReadOnly
-                ? registry.Providers
-                : new ReadOnlyCollection<IIbanRegistryProvider>(registry.Providers)
-        };
+        return new IbanRegistry(c => countryCodes.Contains(c.TwoLetterISORegionName, StringComparer.OrdinalIgnoreCase), registry.Providers);
     }
 }

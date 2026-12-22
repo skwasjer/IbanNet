@@ -21,7 +21,7 @@ public class RegistryInitialization
     [ArgumentsSource(nameof(GetProviders))]
     public void Initialize(Args args)
     {
-        _ = new IbanRegistry { Providers = { args.Provider } };
+        _ = new IbanRegistry([args.Provider]);
     }
 
     public sealed class Args(IIbanRegistryProvider provider)
