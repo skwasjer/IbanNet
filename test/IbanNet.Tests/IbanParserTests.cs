@@ -1,4 +1,5 @@
 ﻿using IbanNet.Registry;
+using IbanNet.Registry.Patterns;
 using IbanNet.Validation.Results;
 using IbanNet.Validation.Rules;
 using TestHelpers;
@@ -74,6 +75,61 @@ public class IbanParserTests
 
     public class When_parsing_iban : IbanParserTests
     {
+#if USE_SPANS
+        [Fact]
+        public void Given_valid_span_with_whitespace_and_lowercase_when_parsing_it_should_return_normalized_iban()
+        {
+            IIbanSpanParser parser = _sut;
+
+            // Act
+            Iban actual = parser.Parse("nl91 ABNA 0417 1643 00".AsSpan());
+
+            // Assert
+            actual.ToString().Should().Be("NL91ABNA0417164300");
+        }
+
+        [Fact]
+        public void Given_invalid_span_when_trying_to_parse_it_should_return_false()
+        {
+            IIbanSpanParser parser = _sut;
+
+            // Act
+            bool actual = parser.TryParse(TestValues.InvalidIban.AsSpan(), out Iban? iban);
+
+            // Assert
+            actual.Should().BeFalse();
+            iban.Should().BeNull();
+        }
+
+        [Fact]
+        public void Given_invalid_span_when_parsing_it_should_throw_with_validation_result()
+        {
+            IIbanSpanParser parser = _sut;
+
+            // Act
+            Action act = () => parser.Parse(TestValues.InvalidIban.AsSpan());
+
+            // Assert
+            act.Should().Throw<IbanFormatException>()
+                .Which.Result!.Value.AttemptedValue.Should().Be(TestValues.InvalidIban);
+        }
+
+        [Fact]
+        public void Given_custom_registry_when_parsing_span_it_should_use_that_registry()
+        {
+            IbanCountry us = TestValues.CreateUsCountry(tokens => new TestPattern(tokens));
+            var registry = new IbanRegistry([new IbanRegistryListProvider([us])]);
+            IIbanSpanParser parser = new IbanParser(registry);
+            string value = new IbanGenerator(registry, seed: 1).Generate("US").ToString();
+
+            // Act
+            Iban actual = parser.Parse(value.AsSpan());
+
+            // Assert
+            actual.Country.Should().BeSameAs(us);
+        }
+#endif
+
         [Fact]
         public void With_null_value_should_throw()
         {

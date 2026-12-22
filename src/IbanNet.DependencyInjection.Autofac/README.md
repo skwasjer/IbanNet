@@ -2,7 +2,7 @@ Autofac IoC container integration for IbanNet; [IbanNet](https://github.com/skwa
 
 ## Available services
 
-`RegisterIbanNet()` registers `IIbanValidator`, `IIbanGenerator`, `IIbanParser`, and `IIbanRegistry`.
+`RegisterIbanNet()` registers `IIbanValidator`, `IIbanGenerator`, `IIbanParser`, and `IIbanRegistry`. On the `net10.0` and `netstandard2.1` assets, it also registers `IIbanSpanParser` as the same parser singleton as `IIbanParser`.
 
 ## Registry providers
 

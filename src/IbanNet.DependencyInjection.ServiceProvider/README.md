@@ -2,7 +2,7 @@
 
 ## Available services
 
-`AddIbanNet()` registers `IIbanValidator`, `IIbanParser`, `IIbanRegistry`, and `IIbanGenerator`.
+`AddIbanNet()` registers `IIbanValidator`, `IIbanParser`, `IIbanRegistry`, and `IIbanGenerator`. On the `net10.0` and `netstandard2.1` assets, it also registers `IIbanSpanParser` as the same parser singleton as `IIbanParser`.
 
 ## Registry providers
 

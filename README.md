@@ -49,6 +49,17 @@ if (Iban.TryParse("NL91 ABNA 0417 1643 00", out Iban? parsed))
 
 `Iban.Parse` and `Iban.TryParse` use the process-wide `IbanRegistry.Current`, which defaults to `IbanRegistry.Default`.
 
+On the `net10.0` target, `Iban` also implements `ISpanParsable<Iban>` for generic APIs:
+
+```csharp
+static T Parse<T>(ReadOnlySpan<char> value) where T : ISpanParsable<T>
+    => T.Parse(value, provider: null);
+
+Iban ibanFromSpan = Parse<Iban>("NL91 ABNA 0417 1643 00".AsSpan());
+```
+
+This static interface path also uses `IbanRegistry.Current`; the format provider is ignored.
+
 For explicit registry selection without changing `Current`, pass a configured registry to `IbanParser`:
 
 ```csharp

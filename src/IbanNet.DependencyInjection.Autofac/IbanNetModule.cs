@@ -33,9 +33,23 @@ internal class IbanNetModule : Module
 
         builder
             .RegisterType<IbanParser>()
+            .AsSelf()
+            .IfNotRegistered(typeof(IbanParser))
+            .SingleInstance();
+
+        builder
+            .Register(context => context.Resolve<IbanParser>())
             .As<IIbanParser>()
             .IfNotRegistered(typeof(IIbanParser))
             .SingleInstance();
+
+#if USE_SPANS
+        builder
+            .Register(context => context.Resolve<IbanParser>())
+            .As<IIbanSpanParser>()
+            .IfNotRegistered(typeof(IIbanSpanParser))
+            .SingleInstance();
+#endif
 
         builder
             .RegisterType<IbanGenerator>()

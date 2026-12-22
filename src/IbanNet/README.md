@@ -30,6 +30,15 @@ if (Iban.TryParse("NL91 ABNA 0417 1643 00", out Iban? parsed))
 
 `Iban.Parse` and `Iban.TryParse` use `IbanRegistry.Current`, which defaults to `IbanRegistry.Default`. Setting it to a custom `IIbanRegistry` changes the registry used by these static methods process-wide.
 
+On the `net10.0` target, generic callers can also use `ISpanParsable<Iban>` to parse a character span. It uses `IbanRegistry.Current`, and its format provider is ignored:
+
+```csharp
+static T Parse<T>(ReadOnlySpan<char> value) where T : ISpanParsable<T>
+    => T.Parse(value, provider: null);
+
+Iban ibanFromSpan = Parse<Iban>("NL91 ABNA 0417 1643 00".AsSpan());
+```
+
 Given a configured `IIbanRegistry` instance named `customRegistry`, pass it to `IbanParser` to select it for that parser without changing `IbanRegistry.Current`:
 
 ```csharp

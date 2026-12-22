@@ -32,6 +32,9 @@ public sealed class ServiceBasedRegistrationTests : IDisposable
     [Theory]
     [InlineData(typeof(IIbanRegistry))]
     [InlineData(typeof(IIbanParser))]
+#if USE_SPANS
+    [InlineData(typeof(IIbanSpanParser))]
+#endif
     [InlineData(typeof(IIbanValidator))]
     [InlineData(typeof(IIbanGenerator))]
     public void When_default_services_are_resolved_it_should_return_singletons(Type serviceType)
@@ -64,6 +67,37 @@ public sealed class ServiceBasedRegistrationTests : IDisposable
         // Assert
         actualService.Should().BeSameAs(customService);
     }
+
+#if USE_SPANS
+    [Fact]
+    public void When_span_parser_is_registered_before_add_iban_net_it_should_keep_the_custom_service()
+    {
+        IIbanSpanParser customService = new IbanParser(IbanRegistry.Default);
+        IServiceCollection services = new ServiceCollection();
+        services.AddSingleton(customService);
+        services.AddIbanNet();
+        using MSServiceProvider serviceProvider = services.BuildServiceProvider();
+
+        // Act
+        IIbanSpanParser actualService = serviceProvider.GetRequiredService<IIbanSpanParser>();
+
+        // Assert
+        actualService.Should().BeSameAs(customService);
+    }
+
+    [Fact]
+    public void When_default_parser_interfaces_are_resolved_it_should_return_the_same_instance()
+    {
+        IServiceCollection services = new ServiceCollection().AddIbanNet();
+        using MSServiceProvider serviceProvider = services.BuildServiceProvider();
+
+        // Act
+        IIbanParser parser = serviceProvider.GetRequiredService<IIbanParser>();
+
+        // Assert
+        serviceProvider.GetRequiredService<IIbanSpanParser>().Should().BeSameAs(parser);
+    }
+#endif
 
     [Fact]
     public void When_provider_is_registered_after_add_iban_net_it_should_use_only_registered_providers_and_set_current()
