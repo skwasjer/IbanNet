@@ -6,7 +6,7 @@ namespace IbanNet.Internal;
 internal static class InputNormalization
 {
     /// <summary>
-    /// Normalizes an IBAN by removing whitespace, removing non-alphanumerics and upper casing each character.
+    /// Normalizes an IBAN by removing spaces and tabs and uppercasing ASCII lowercase letters.
     /// </summary>
     /// <param name="value">The input value to normalize.</param>
     /// <returns>The normalized IBAN.</returns>
