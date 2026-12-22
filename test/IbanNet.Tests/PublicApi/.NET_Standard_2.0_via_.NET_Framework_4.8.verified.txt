@@ -45,38 +45,6 @@ namespace IbanNet.Builders
         public IbanNet.Builders.IBankAccountBuilder WithCountry(IbanNet.Registry.IbanCountry country) { }
     }
 }
-namespace IbanNet.DependencyInjection
-{
-    public abstract class DependencyResolverAdapter
-    {
-        protected DependencyResolverAdapter() { }
-        public object GetRequiredService(System.Type serviceType) { }
-        public T GetRequiredService<T>()
-            where T :  class { }
-        public abstract object? GetService(System.Type serviceType);
-        public T? GetService<T>()
-            where T :  class { }
-    }
-    [System.Obsolete("Register IIbanRegistryProvider and IIbanValidationRule services instead. This int" +
-        "erface will be removed in a future major release.")]
-    public interface IIbanNetOptionsBuilder : IbanNet.IFluentInterface
-    {
-        IbanNet.DependencyInjection.IIbanNetOptionsBuilder Configure(System.Action<IbanNet.DependencyInjection.DependencyResolverAdapter, IbanNet.IbanValidatorOptions> configure);
-    }
-    [System.Obsolete("Register IIbanRegistryProvider and IIbanValidationRule services instead. These ex" +
-        "tensions will be removed in a future major release.")]
-    public static class IbanNetOptionsBuilderExtensions
-    {
-        public static IbanNet.DependencyInjection.IIbanNetOptionsBuilder Configure(this IbanNet.DependencyInjection.IIbanNetOptionsBuilder builder, System.Action<IbanNet.IbanValidatorOptions> configure) { }
-        public static IbanNet.DependencyInjection.IIbanNetOptionsBuilder UseRegistry(this IbanNet.DependencyInjection.IIbanNetOptionsBuilder builder, System.Collections.Generic.IEnumerable<IbanNet.Registry.IbanCountry> registry) { }
-        public static IbanNet.DependencyInjection.IIbanNetOptionsBuilder UseRegistryProvider(this IbanNet.DependencyInjection.IIbanNetOptionsBuilder builder, params IbanNet.Registry.IIbanRegistryProvider[] registryProviders) { }
-        public static IbanNet.DependencyInjection.IIbanNetOptionsBuilder WithRule(this IbanNet.DependencyInjection.IIbanNetOptionsBuilder builder, System.Type implementationType) { }
-        public static IbanNet.DependencyInjection.IIbanNetOptionsBuilder WithRule<T>(this IbanNet.DependencyInjection.IIbanNetOptionsBuilder builder)
-            where T :  class, IbanNet.Validation.Rules.IIbanValidationRule { }
-        public static IbanNet.DependencyInjection.IIbanNetOptionsBuilder WithRule<T>(this IbanNet.DependencyInjection.IIbanNetOptionsBuilder builder, System.Func<T> implementationFactory)
-            where T :  class, IbanNet.Validation.Rules.IIbanValidationRule { }
-    }
-}
 namespace IbanNet.Extensions
 {
     public static class SwissIbanExtensions
@@ -148,27 +116,10 @@ namespace IbanNet
     public sealed class IbanValidator : IbanNet.IIbanValidator
     {
         public IbanValidator() { }
-        [System.Obsolete("Use IbanValidator(IIbanRegistry, IEnumerable<IIbanValidationRule>) or register II" +
-            "banRegistryProvider and IIbanValidationRule services instead. This constructor w" +
-            "ill be removed in a future major release.")]
-        public IbanValidator(IbanNet.IbanValidatorOptions options) { }
         public IbanValidator(IbanNet.Registry.IIbanRegistry registry) { }
         public IbanValidator(IbanNet.Registry.IIbanRegistry registry, System.Collections.Generic.IEnumerable<IbanNet.Validation.Rules.IIbanValidationRule> rules) { }
-        [System.Obsolete("Configure the validator through its registry and rules constructor or register re" +
-            "gistry and rule services instead. This property will be removed in a future majo" +
-            "r release.")]
-        public IbanNet.IbanValidatorOptions Options { get; }
         public IbanNet.Registry.IIbanRegistry SupportedCountries { get; }
         public IbanNet.ValidationResult Validate(string? iban) { }
-    }
-    [System.Obsolete("Register IIbanRegistryProvider and IIbanValidationRule services, or construct Iba" +
-        "nValidator with an IIbanRegistry and rules. This type will be removed in a futur" +
-        "e major release.")]
-    public class IbanValidatorOptions
-    {
-        public IbanValidatorOptions() { }
-        public IbanNet.Registry.IIbanRegistry Registry { get; set; }
-        public System.Collections.Generic.ICollection<IbanNet.Validation.Rules.IIbanValidationRule> Rules { get; }
     }
     public readonly struct ValidationResult : System.IEquatable<IbanNet.ValidationResult>
     {

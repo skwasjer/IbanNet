@@ -5,6 +5,18 @@ namespace IbanNet.DependencyInjection.Autofac;
 public class AutofacRegistrationExtensionsTests
 {
     [Fact]
+    public void When_registering_without_arguments_it_should_return_container_builder()
+    {
+        var containerBuilder = new ContainerBuilder();
+
+        // Act
+        ContainerBuilder result = containerBuilder.RegisterIbanNet();
+
+        // Assert
+        result.Should().BeSameAs(containerBuilder);
+    }
+
+    [Fact]
     public void Given_null_argument_when_registering_it_should_throw()
     {
         ContainerBuilder? containerBuilder = null;
@@ -18,26 +30,17 @@ public class AutofacRegistrationExtensionsTests
             .WithParameterName(nameof(containerBuilder));
     }
 
-    public static IEnumerable<object?[]> RegisterIbanNet_InvalidArgumentTestCases()
+    [Fact]
+    public void When_container_builder_is_null_and_current_registry_preservation_is_enabled_it_should_throw()
     {
-        var containerBuilder = new ContainerBuilder();
-        // ReSharper disable once ConvertToLocalFunction
-        Action<object> configure = _ => { };
+        ContainerBuilder? containerBuilder = null;
 
-        yield return [null, configure, nameof(containerBuilder)];
-        yield return [containerBuilder, null, nameof(configure)];
-    }
-
-    [Theory]
-    [MemberData(nameof(RegisterIbanNet_InvalidArgumentTestCases))]
-    public void Given_null_argument_when_registering_with_configure_it_should_throw(ContainerBuilder containerBuilder, Action<object> configure, string expectedParamName)
-    {
         // Act
-        Action act = () => containerBuilder.RegisterIbanNet(configure);
+        Action act = () => containerBuilder!.RegisterIbanNet(preserveCurrentRegistry: true);
 
         // Assert
         act.Should()
             .Throw<ArgumentNullException>()
-            .WithParameterName(expectedParamName);
+            .WithParameterName(nameof(containerBuilder));
     }
 }

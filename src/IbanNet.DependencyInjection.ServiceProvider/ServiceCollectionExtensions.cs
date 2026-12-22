@@ -3,9 +3,6 @@ using IbanNet.Registry;
 using IbanNet.Validation.Rules;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Options;
-
-#pragma warning disable CS0618
 
 namespace IbanNet.DependencyInjection.ServiceProvider;
 
@@ -38,55 +35,12 @@ public static class ServiceCollectionExtensions
             throw new ArgumentNullException(nameof(services));
         }
 
-        services.AddOptions();
-
-        services.TryAddSingleton<DependencyResolverAdapter, ServiceProviderDependencyResolverAdapter>();
         AddRegistryRegistration(services, preserveCurrentRegistry);
         services.TryAddSingleton<IIbanParser>(s => new IbanParser(s.GetRequiredService<IIbanRegistry>()));
         services.TryAddSingleton<IIbanGenerator, IbanGenerator>();
-        services.TryAddSingleton<IIbanValidator>(s =>
-        {
-            IbanValidatorOptions options = s.GetRequiredService<IOptions<IbanValidatorOptions>>().Value;
-            IIbanRegistry registry = s.GetRequiredService<IIbanRegistry>();
-            return new IbanValidator(registry, options.Rules.Concat(s.GetServices<IIbanValidationRule>()));
-        });
-
-        return services;
-    }
-
-    /// <summary>
-    /// Registers IbanNet services using specified options builder.
-    /// </summary>
-    /// <param name="services">The service collection.</param>
-    /// <param name="configure">The options builder.</param>
-    /// <returns>The service collection extended with IbanNet services.</returns>
-    [Obsolete("Use AddIbanNet() and register IIbanRegistryProvider and IIbanValidationRule services instead. This overload will be removed in a future major release.")]
-    public static IServiceCollection AddIbanNet(this IServiceCollection services, Action<IIbanNetOptionsBuilder> configure)
-    {
-        return services.AddIbanNet(configure, false);
-    }
-
-    /// <summary>
-    /// Registers IbanNet services using specified options builder.
-    /// </summary>
-    /// <param name="services">The service collection.</param>
-    /// <param name="configure">The options builder.</param>
-    /// <param name="preserveCurrentRegistry"><see langword="true" /> to preserve <see cref="IbanRegistry.Current" />, or <see langword="false" /> to replace it with the configured registry.</param>
-    /// <returns>The service collection extended with IbanNet services.</returns>
-#pragma warning disable S1133 // Retained for compatibility until the legacy builder API is removed in vNext.
-    [Obsolete("Use AddIbanNet(preserveCurrentRegistry) and register IIbanRegistryProvider and IIbanValidationRule services instead. This overload will be removed in a future major release.")]
-#pragma warning restore S1133
-    public static IServiceCollection AddIbanNet(this IServiceCollection services, Action<IIbanNetOptionsBuilder> configure, bool preserveCurrentRegistry)
-    {
-        if (configure is null)
-        {
-            throw new ArgumentNullException(nameof(configure));
-        }
-
-        services.AddIbanNet(preserveCurrentRegistry);
-
-        var builder = new MicrosoftDependencyInjectionIbanNetOptionsBuilder(services);
-        configure(builder);
+        services.TryAddSingleton<IIbanValidator>(s => new IbanValidator(
+            s.GetRequiredService<IIbanRegistry>(),
+            s.GetServices<IIbanValidationRule>()));
 
         return services;
     }
@@ -127,34 +81,10 @@ public static class ServiceCollectionExtensions
 
     private static IIbanRegistry CreateConfiguredRegistry(IServiceProvider serviceProvider, bool preserveCurrentRegistry)
     {
-        IbanValidatorOptions options = serviceProvider.GetRequiredService<IOptions<IbanValidatorOptions>>().Value;
-        IIbanRegistry configuredRegistry = options.Registry
-            ?? throw new InvalidOperationException("The configured IIbanRegistry cannot be null.");
         IIbanRegistryProvider[] registeredProviders = serviceProvider.GetServices<IIbanRegistryProvider>().ToArray();
-
-        IIbanRegistry registry;
-        if (options.RegistryUsesProviderSource)
-        {
-            IIbanRegistryProvider[] configuredProviders = configuredRegistry.Providers.ToArray();
-            registry = registeredProviders.Length == 0
-                ? configuredRegistry
-                : new IbanRegistry(configuredProviders.Concat(registeredProviders));
-        }
-        else if (options.RegistryWasExplicitlyConfigured)
-        {
-            if (registeredProviders.Length > 0)
-            {
-                throw new InvalidOperationException("A directly configured IIbanRegistry cannot be combined with IIbanRegistryProvider services.");
-            }
-
-            registry = configuredRegistry;
-        }
-        else
-        {
-            registry = registeredProviders.Length == 0
-                ? configuredRegistry
-                : new IbanRegistry(registeredProviders);
-        }
+        IIbanRegistry registry = registeredProviders.Length == 0
+            ? IbanRegistry.Default
+            : new IbanRegistry(registeredProviders);
 
         return SetCurrentRegistry(registry, preserveCurrentRegistry);
     }
@@ -164,13 +94,11 @@ public static class ServiceCollectionExtensions
         ServiceDescriptor[] descriptors,
         bool preserveCurrentRegistry)
     {
-        IbanValidatorOptions options = serviceProvider.GetRequiredService<IOptions<IbanValidatorOptions>>().Value;
         bool hasProviderServices = serviceProvider.GetServices<IIbanRegistryProvider>().Any();
-        bool hasLegacyDirectRegistry = options.RegistryWasExplicitlyConfigured && !options.RegistryUsesProviderSource;
 
-        if (descriptors.Length != 1 || hasProviderServices || options.RegistryUsesProviderSource || hasLegacyDirectRegistry)
+        if (descriptors.Length != 1 || hasProviderServices)
         {
-            throw new InvalidOperationException("A directly registered IIbanRegistry cannot be combined with provider services, another direct registry, or a separately configured registry.");
+            throw new InvalidOperationException("A directly registered IIbanRegistry cannot be combined with provider services or another direct registry.");
         }
 
         ServiceDescriptor descriptor = descriptors[0];
@@ -211,5 +139,3 @@ public static class ServiceCollectionExtensions
         public static RegistryRegistrationMarker Instance { get; } = new();
     }
 }
-
-#pragma warning restore CS0618

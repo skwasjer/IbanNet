@@ -6,48 +6,21 @@ using Autofac.Core.Resolving.Pipeline;
 using IbanNet.Registry;
 using IbanNet.Validation.Rules;
 
-#pragma warning disable CS0618
-
 namespace IbanNet.DependencyInjection.Autofac;
 
 internal class IbanNetModule : Module
 {
     private const string RegistryFactoryMarker = "IbanNetRegistryFactory";
     private readonly bool _preserveCurrentRegistry;
-    private readonly List<Action<IActivatingEventArgs<IbanValidatorOptions>>> _ibanValidatorOptionsHandlers;
 
     public IbanNetModule(bool preserveCurrentRegistry)
     {
         _preserveCurrentRegistry = preserveCurrentRegistry;
-        _ibanValidatorOptionsHandlers = new List<Action<IActivatingEventArgs<IbanValidatorOptions>>>();
-    }
-
-    public void OnActivated(Action<IActivatingEventArgs<IbanValidatorOptions>> handler)
-    {
-        _ibanValidatorOptionsHandlers.Add(handler);
     }
 
     protected override void Load(ContainerBuilder builder)
     {
         base.Load(builder);
-
-        builder.RegisterSource(new RuleRegistrationSource());
-
-        IRegistrationBuilder<IbanValidatorOptions, ConcreteReflectionActivatorData, SingleRegistrationStyle> optionsRegistration = builder
-            .RegisterType<IbanValidatorOptions>()
-            .AsSelf()
-            .SingleInstance();
-
-        foreach (Action<IActivatingEventArgs<IbanValidatorOptions>> handler in _ibanValidatorOptionsHandlers)
-        {
-            optionsRegistration.OnActivating(handler);
-        }
-
-        builder
-            .RegisterType<AutofacDependencyResolverAdapter>()
-            .As<DependencyResolverAdapter>()
-            .IfNotRegistered(typeof(DependencyResolverAdapter))
-            .SingleInstance();
 
         builder
             .Register(context =>
@@ -73,9 +46,8 @@ internal class IbanNetModule : Module
         builder
             .Register(context =>
             {
-                IbanValidatorOptions options = context.Resolve<IbanValidatorOptions>();
                 IIbanRegistry registry = context.Resolve<IIbanRegistry>();
-                IEnumerable<IIbanValidationRule> rules = options.Rules.Concat(context.Resolve<IEnumerable<IIbanValidationRule>>());
+                IEnumerable<IIbanValidationRule> rules = context.Resolve<IEnumerable<IIbanValidationRule>>();
                 return new IbanValidator(registry, rules);
             })
             .As<IIbanValidator>()
@@ -104,33 +76,11 @@ internal class IbanNetModule : Module
         };
     }
 
-    private static IIbanRegistry CreateConfiguredRegistry(IComponentContext context)
+    private static IbanRegistry CreateConfiguredRegistry(IComponentContext context)
     {
-        IbanValidatorOptions options = context.Resolve<IbanValidatorOptions>();
-        IIbanRegistry configuredRegistry = options.Registry
-            ?? throw new InvalidOperationException("The configured IIbanRegistry cannot be null.");
         IIbanRegistryProvider[] registeredProviders = context.Resolve<IEnumerable<IIbanRegistryProvider>>().ToArray();
-
-        if (options.RegistryUsesProviderSource)
-        {
-            IIbanRegistryProvider[] configuredProviders = configuredRegistry.Providers.ToArray();
-            return registeredProviders.Length == 0
-                ? configuredRegistry
-                : new IbanRegistry(configuredProviders.Concat(registeredProviders));
-        }
-
-        if (options.RegistryWasExplicitlyConfigured)
-        {
-            if (registeredProviders.Length > 0)
-            {
-                throw new InvalidOperationException("A directly configured IIbanRegistry cannot be combined with IIbanRegistryProvider services.");
-            }
-
-            return configuredRegistry;
-        }
-
         return registeredProviders.Length == 0
-            ? configuredRegistry
+            ? IbanRegistry.Default
             : new IbanRegistry(registeredProviders);
     }
 
@@ -138,15 +88,13 @@ internal class IbanNetModule : Module
     {
         if (!isIbanNetRegistryFactory)
         {
-            IbanValidatorOptions options = context.Resolve<IbanValidatorOptions>();
             bool hasProviderServices = context.Resolve<IEnumerable<IIbanRegistryProvider>>().Any();
-            bool hasLegacyDirectRegistry = options.RegistryWasExplicitlyConfigured && !options.RegistryUsesProviderSource;
             int directRegistryCount = context.ComponentRegistry.Registrations.Count(registration =>
                 HasRegistryService(registration) && !IsIbanNetRegistryFactory(registration));
 
-            if (directRegistryCount != 1 || hasProviderServices || options.RegistryUsesProviderSource || hasLegacyDirectRegistry)
+            if (directRegistryCount != 1 || hasProviderServices)
             {
-                throw new InvalidOperationException("A directly registered IIbanRegistry cannot be combined with provider services, another direct registry, or a separately configured registry.");
+                throw new InvalidOperationException("A directly registered IIbanRegistry cannot be combined with provider services or another direct registry.");
             }
         }
 
@@ -166,5 +114,3 @@ internal class IbanNetModule : Module
         return registration.Metadata.TryGetValue(RegistryFactoryMarker, out object? value) && value is true;
     }
 }
-
-#pragma warning restore CS0618

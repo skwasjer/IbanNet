@@ -1,42 +1,32 @@
 ﻿using IbanNet.Registry;
 using IbanNet.Registry.Patterns;
-using IbanNet.Registry.Swift;
 using IbanNet.Registry.Wikipedia;
-using IbanNet.Validation;
 using IbanNet.Validation.Results;
 using IbanNet.Validation.Rules;
 using NSubstitute.ExceptionExtensions;
-
-#pragma warning disable CS0618 // The tests intentionally exercise the obsolete compatibility API.
 
 namespace IbanNet;
 
 public class IbanValidatorTests
 {
-    public class Given_invalid_options : IbanValidatorTests
+    public class Given_invalid_arguments : IbanValidatorTests
     {
-        [Theory]
-        [MemberData(nameof(CtorWithOptionsTestCases))]
-        public void When_creating_instance_it_should_throw(Func<IbanValidator> act, Type expectedExceptionType, string expectedParamName)
+        [Fact]
+        public void When_registry_is_null_it_should_throw()
         {
             // Assert
-            act.Should()
-                .Throw<ArgumentException>()
-                .WithParameterName(expectedParamName)
-                .Which.Should()
-                .BeOfType(expectedExceptionType);
+            Action act = () => _ = new IbanValidator((IIbanRegistry)null!);
+
+            act.Should().Throw<ArgumentNullException>().WithParameterName("registry");
         }
 
-        public static IEnumerable<object?[]> CtorWithOptionsTestCases()
+        [Fact]
+        public void When_rules_are_null_it_should_throw()
         {
-            yield return [() => new IbanValidator((IbanValidatorOptions)null!), typeof(ArgumentNullException), "options"];
-            yield return [() => new IbanValidator((IIbanRegistry)null!), typeof(ArgumentNullException), "registry"];
-            yield return [() => new IbanValidator(null!, []), typeof(ArgumentNullException), "registry"];
-            yield return [() => new IbanValidator(Substitute.For<IIbanRegistry>(), null!), typeof(ArgumentNullException), "rules"];
-            yield return [() => new IbanValidator(new IbanValidatorOptions { Registry = null! }), typeof(ArgumentNullException), "registry"];
-            yield return [() => new IbanValidator(new IbanValidatorOptions(), null!), typeof(ArgumentNullException), "validationRuleResolver"];
-            yield return [() => new IbanValidator(null!, Substitute.For<IValidationRuleResolver>()), typeof(ArgumentNullException), "options"];
-            yield return [() => new IbanValidator(new IbanValidatorOptions { Registry = null! }, Substitute.For<IValidationRuleResolver>()), typeof(ArgumentException), "options"];
+            // Assert
+            Action act = () => _ = new IbanValidator(Substitute.For<IIbanRegistry>(), null!);
+
+            act.Should().Throw<ArgumentNullException>().WithParameterName("rules");
         }
     }
 
@@ -77,20 +67,6 @@ public class IbanValidatorTests
         }
     }
 
-    public class Given_options : IbanValidatorTests
-    {
-        [Fact]
-        public void It_should_set_property()
-        {
-            var opts = new IbanValidatorOptions();
-
-            // Act
-            var validator = new IbanValidator(opts);
-
-            // Assert
-            validator.Options.Should().BeSameAs(opts);
-        }
-    }
 
     public class Given_custom_rule_is_added : IbanValidatorTests
     {
@@ -104,10 +80,7 @@ public class IbanValidatorTests
                 .Validate(Arg.Any<ValidationRuleContext>())
                 .Returns(ValidationRuleResult.Success);
 
-            _sut = new IbanValidator(new IbanValidatorOptions
-            {
-                Rules = { _customValidationRuleMock }
-            });
+            _sut = new IbanValidator(IbanRegistry.Default, [_customValidationRuleMock]);
         }
 
         [Fact]
@@ -205,9 +178,25 @@ public class IbanValidatorTests
     {
         private readonly IbanValidator _sut;
 
-        private readonly IbanCountry _correctNlCountry = new("NL") { Iban = new PatternDescriptor(new TestPattern("NL2!n4!a10!n", new SwiftPatternTokenizer())) };
+        private readonly IbanCountry _correctNlCountry = new("NL")
+        {
+            Iban = new PatternDescriptor(new TestPattern([
+                new PatternToken(AsciiCategory.UppercaseLetter, 2),
+                new PatternToken(AsciiCategory.Digit, 2),
+                new PatternToken(AsciiCategory.UppercaseLetter, 4),
+                new PatternToken(AsciiCategory.Digit, 10)
+            ]))
+        };
         private readonly IbanCountry _ignoredNlCountry = new("NL") { Iban = new PatternDescriptor(new IbanWikipediaPattern("NL", "50a")) };
-        private readonly IbanCountry _correctGbCountry = new("GB") { Iban = new PatternDescriptor(new IbanWikipediaPattern("GB", "4a,14n")) };
+        private readonly IbanCountry _correctGbCountry = new("GB")
+        {
+            Iban = new PatternDescriptor(new TestPattern([
+                new PatternToken(AsciiCategory.UppercaseLetter, 2),
+                new PatternToken(AsciiCategory.Digit, 2),
+                new PatternToken(AsciiCategory.UppercaseLetter, 4),
+                new PatternToken(AsciiCategory.Digit, 14)
+            ]))
+        };
 
         private readonly List<IbanCountry> _countries;
 
@@ -220,26 +209,10 @@ public class IbanValidatorTests
                 _correctGbCountry
             ];
 
-            _sut = new IbanValidator(new IbanValidatorOptions
-            {
-                Registry = new IbanRegistry
-                {
-                    Providers =
-                    {
-                        new IbanRegistryListProvider(
-                            [
-                                _correctNlCountry
-                            ]
-                        ),
-                        new IbanRegistryListProvider(
-                            [
-                                _ignoredNlCountry,
-                                _correctGbCountry
-                            ]
-                        )
-                    }
-                }
-            });
+            _sut = new IbanValidator(new IbanRegistry([
+                new IbanRegistryListProvider([_correctNlCountry]),
+                new IbanRegistryListProvider([_ignoredNlCountry, _correctGbCountry])
+            ]));
         }
 
         [Theory]
@@ -268,5 +241,3 @@ public class IbanValidatorTests
         }
     }
 }
-
-#pragma warning restore CS0618
