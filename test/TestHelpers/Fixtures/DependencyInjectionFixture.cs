@@ -1,4 +1,5 @@
-﻿using IbanNet.DependencyInjection;
+﻿using IbanNet.Registry;
+using IbanNet.Validation.Rules;
 
 namespace TestHelpers.Fixtures;
 
@@ -9,13 +10,11 @@ namespace TestHelpers.Fixtures;
 /// <typeparam name="TContainer"></typeparam>
 public abstract class DependencyInjectionFixture<TContainerBuilder, TContainer> : IDependencyInjectionFixture
 {
-    private readonly TContainerBuilder _containerBuilder;
+    private readonly Lazy<TContainerBuilder> _containerBuilder;
 
     protected DependencyInjectionFixture()
     {
-        // ReSharper disable once VirtualMemberCallInConstructor
-        //   - justification: we accept this, just have to consider this when implementing DI fixtures.
-        _containerBuilder = CreateContainerBuilder();
+        _containerBuilder = new Lazy<TContainerBuilder>(CreateContainerBuilder);
     }
 
     /// <summary>
@@ -31,23 +30,54 @@ public abstract class DependencyInjectionFixture<TContainerBuilder, TContainer> 
     /// <summary>
     /// Creates an adapter around specified DI <paramref name="container" />.
     /// </summary>
-    protected abstract DependencyResolverAdapter CreateAdapter(TContainer container);
+    protected abstract ServiceResolver CreateAdapter(TContainer container);
 
     /// <summary>
-    /// Configures the container with IbanNet using specified <paramref name="configurer" />.
+    /// Registers a registry provider in the container.
     /// </summary>
-    protected abstract void Configure(TContainerBuilder containerBuilder, Action<IIbanNetOptionsBuilder> configurer);
+    protected abstract void RegisterRegistryProvider(TContainerBuilder containerBuilder, IIbanRegistryProvider provider);
 
-    /// <summary>
-    /// Configures IbanNet using specified <paramref name="configurer" />.
-    /// </summary>
-    public void Configure(Action<IIbanNetOptionsBuilder> configurer)
+    protected abstract void RegisterValidationRule(TContainerBuilder containerBuilder, IIbanValidationRule rule);
+
+    public void AddRegistryProvider(IIbanRegistryProvider provider)
     {
-        Configure(_containerBuilder, configurer);
+        RegisterRegistryProvider(_containerBuilder.Value, provider);
     }
 
-    public DependencyResolverAdapter Build()
+    public void AddValidationRule(IIbanValidationRule rule)
     {
-        return CreateAdapter(CreateContainer(_containerBuilder));
+        RegisterValidationRule(_containerBuilder.Value, rule);
+    }
+
+    public ServiceResolver Build()
+    {
+        return CreateAdapter(CreateContainer(_containerBuilder.Value));
+    }
+}
+
+public sealed class ServiceResolver
+{
+    private readonly Func<Type, object?> _getService;
+
+    public ServiceResolver(Func<Type, object?> getService)
+    {
+        _getService = getService ?? throw new ArgumentNullException(nameof(getService));
+    }
+
+    public T? GetService<T>()
+        where T : class
+    {
+        return GetService(typeof(T)) as T;
+    }
+
+    public object? GetService(Type serviceType)
+    {
+        return _getService(serviceType);
+    }
+
+    public T GetRequiredService<T>()
+        where T : class
+    {
+        return GetService<T>() ?? throw new InvalidOperationException($"Failed to resolve {typeof(T)}.");
     }
 }

@@ -5,43 +5,26 @@ namespace IbanNet.DependencyInjection.ServiceProvider;
 
 public class ServiceCollectionExtensionsTests
 {
-    public class NullArgumentTests : IbanNetOptionsBuilderTests
+    public class NullArgumentTests
     {
-        [Theory]
-        [MemberData(nameof(AddIbanNetNullTestCases))]
-        public void Given_null_instance_when_calling_method_it_should_throw(params object[] args)
+        [Fact]
+        public void When_services_is_null_it_should_throw()
         {
-            NullArgumentTest.Execute(args);
+            // Act
+            Action act = () => ServiceCollectionExtensions.AddIbanNet(null!);
+
+            // Assert
+            act.Should().Throw<ArgumentNullException>().WithParameterName("services");
         }
 
-        public static IEnumerable<object?[]> AddIbanNetNullTestCases()
+        [Fact]
+        public void When_services_is_null_and_current_registry_preservation_is_enabled_it_should_throw()
         {
-            IServiceCollection services = new ServiceCollection();
-            // ReSharper disable once ConvertToLocalFunction
-#pragma warning disable IDE0039 // Use local function
-            Action<IIbanNetOptionsBuilder> builder = _ => { };
-#pragma warning restore IDE0039 // Use local function
+            // Act
+            Action act = () => ServiceCollectionExtensions.AddIbanNet(null!, preserveCurrentRegistry: true);
 
-            return new NullArgumentTestCases
-            {
-                // Instance
-                DelegateTestCase.Create(
-                    ServiceCollectionExtensions.AddIbanNet,
-                    services),
-                DelegateTestCase.Create(
-                    ServiceCollectionExtensions.AddIbanNet,
-                    services,
-                    true),
-                DelegateTestCase.Create(
-                    ServiceCollectionExtensions.AddIbanNet,
-                    services,
-                    builder),
-                DelegateTestCase.Create(
-                    ServiceCollectionExtensions.AddIbanNet,
-                    services,
-                    builder,
-                    true)
-            }.Flatten();
+            // Assert
+            act.Should().Throw<ArgumentNullException>().WithParameterName("services");
         }
     }
 }

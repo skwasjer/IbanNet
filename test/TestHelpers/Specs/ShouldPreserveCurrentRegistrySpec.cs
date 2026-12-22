@@ -1,6 +1,6 @@
 ﻿using IbanNet;
-using IbanNet.DependencyInjection;
 using IbanNet.Registry;
+using TestHelpers;
 using TestHelpers.Fixtures;
 
 namespace TestHelpers.Specs;
@@ -16,15 +16,14 @@ public abstract class ShouldPreserveCurrentRegistrySpec : DiSpec
     protected override void Given()
     {
         IbanRegistry.Current = _initialRegistry = new IbanRegistry();
-        IIbanRegistry configuredRegistry = Substitute.For<IIbanRegistry>();
-        Fixture.Configure(builder => builder.Configure(options => options.Registry = configuredRegistry));
+        Fixture.AddRegistryProvider(new TestRegistryProvider("XX"));
     }
 
     [Fact]
     public void When_resolving_registry_it_should_preserve_current_registry()
     {
         // Act
-        IIbanRegistry? registry = Subject.GetService<IIbanRegistry>();
+        IIbanRegistry registry = Subject.GetRequiredService<IIbanRegistry>();
 
         // Assert
         IbanRegistry.Current.Should()

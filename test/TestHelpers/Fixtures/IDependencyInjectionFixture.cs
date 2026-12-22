@@ -1,16 +1,16 @@
-﻿using IbanNet.DependencyInjection;
+﻿using IbanNet.Registry;
+using IbanNet.Validation.Rules;
 
 namespace TestHelpers.Fixtures;
 
 public interface IDependencyInjectionFixture
 {
-    /// <summary>
-    /// Configures an IbanNet named instance using specified <paramref name="configurer" />.
-    /// </summary>
-    void Configure(Action<IIbanNetOptionsBuilder> configurer);
+    void AddRegistryProvider(IIbanRegistryProvider provider);
+
+    void AddValidationRule(IIbanValidationRule rule);
 
     /// <summary>
     /// Builds the container and returns an adapter.
     /// </summary>
-    DependencyResolverAdapter Build();
+    ServiceResolver Build();
 }

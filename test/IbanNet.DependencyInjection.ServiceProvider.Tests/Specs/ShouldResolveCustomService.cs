@@ -17,14 +17,14 @@ public class ShouldResolveCustomService : TestHelpers.Specs.ShouldResolveCustomS
         {
         }
 
-        protected override void Configure(IServiceCollection services, Action<IIbanNetOptionsBuilder> configurer)
+        protected override IServiceCollection CreateContainerBuilder()
         {
+            var services = new ServiceCollection();
             services.AddSingleton(Substitute.For<IIbanRegistry>());
             services.AddSingleton(Substitute.For<IIbanParser>());
             services.AddSingleton(Substitute.For<IIbanGenerator>());
             services.AddSingleton(Substitute.For<IIbanValidator>());
-
-            base.Configure(services, configurer);
+            return services.AddIbanNet();
         }
     }
 }

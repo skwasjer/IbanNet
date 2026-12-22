@@ -47,18 +47,17 @@ services.AddIbanNet();
 
 A direct registry registered after `AddIbanNet()` becomes the last Microsoft DI registration and can override the active service without conflict validation.[^current-registry]
 
-## Migrating from the obsolete builder
+## Migrating from v6.x
 
-The configure/builder overload remains operational but is obsolete. Move provider and rule configuration to service registrations:
+The options and builder APIs (`IbanValidatorOptions`, `IIbanNetOptionsBuilder`, and the configure overload) are removed in vNext/7.0. Replace `UseRegistryProvider(...)` with `IIbanRegistryProvider` service registrations, and replace `WithRule(...)` with `IIbanValidationRule` registrations. `UseRegistry(...)` becomes a direct `IIbanRegistry` registration, which cannot be combined with provider registrations.
 
 ```csharp
-// Still supported during the compatibility period.
-services.AddIbanNet(options => options
-    .UseRegistryProvider(new CustomRegistryProvider())
-    .WithRule<CustomRule>());
+services.AddIbanNet();
+services.AddSingleton<IIbanRegistryProvider, CustomRegistryProvider>();
+services.AddSingleton<IIbanValidationRule, CustomRule>();
 ```
 
-Legacy provider configuration composes before container-registered providers, so the first-provider-wins behavior follows that combined order. Built-in rules run first, then legacy rules, then container-registered rules in registration order; explicitly supplied duplicates are retained. The options and builder APIs are planned for removal in vNext/7.0.
+Provider and rule registrations retain their container registration order; the first provider for a duplicate country code wins. Built-in validation rules run before custom rules.
 
 [^current-registry]: By default, the active registry is assigned to `IbanRegistry.Current` when resolved. Pass `preserveCurrentRegistry: true` to `AddIbanNet()` to leave the existing value unchanged. A direct registry registered after `AddIbanNet()` can bypass this assignment.
 

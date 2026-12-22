@@ -9,10 +9,6 @@ public abstract class ShouldResolveGeneratorSpec : DiSpec
     {
     }
 
-    protected override void Given()
-    {
-        Fixture.Configure(_ => { });
-    }
 
     [Fact]
     public void When_resolving_generator_it_should_not_throw()

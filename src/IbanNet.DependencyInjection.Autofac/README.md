@@ -40,18 +40,17 @@ A directly registered `IIbanRegistry` is exclusive with provider registrations a
 
 Direct registries may be registered before or after `RegisterIbanNet()`; Autofac’s activation hook validates conflicts.[^current-registry]
 
-## Migrating from the obsolete builder
+## Migrating from v6.x
 
-The configure/builder overload remains operational but is obsolete. Move provider and rule configuration to service registrations:
+The options and builder APIs (`IbanValidatorOptions`, `IIbanNetOptionsBuilder`, and the configure overload) are removed in vNext/7.0. Replace `UseRegistryProvider(...)` with `IIbanRegistryProvider` service registrations, and replace `WithRule(...)` with `IIbanValidationRule` registrations. `UseRegistry(...)` becomes a direct `IIbanRegistry` registration, which cannot be combined with provider registrations.
 
 ```csharp
-// Still supported during the compatibility period.
-container.RegisterIbanNet(options => options
-    .UseRegistryProvider(new CustomRegistryProvider())
-    .WithRule<CustomRule>());
+container.RegisterIbanNet();
+container.RegisterType<CustomRegistryProvider>().As<IIbanRegistryProvider>();
+container.RegisterType<CustomRule>().As<IIbanValidationRule>();
 ```
 
-Legacy provider configuration composes before container-registered providers, so the first-provider-wins behavior follows that combined order. Built-in rules run first, then legacy rules, then container-registered rules in registration order; explicitly supplied duplicates are retained. The options and builder APIs are planned for removal in vNext/7.0.
+Provider and rule registrations retain their container registration order; the first provider for a duplicate country code wins. Built-in validation rules run before custom rules.
 
 [^current-registry]: By default, the active registry is assigned to `IbanRegistry.Current` when resolved. Pass `preserveCurrentRegistry: true` to `RegisterIbanNet()` to leave the existing value unchanged.
 

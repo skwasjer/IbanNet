@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using IbanNet.Registry;
+using IbanNet.Validation.Rules;
+using Microsoft.Extensions.DependencyInjection;
 using TestHelpers.Fixtures;
 
 namespace IbanNet.DependencyInjection.ServiceProvider.Fixtures;
@@ -14,12 +16,17 @@ public class ServiceProviderDependencyInjectionFixture : DependencyInjectionFixt
 
     protected override IServiceCollection CreateContainerBuilder()
     {
-        return new ServiceCollection();
+        return new ServiceCollection().AddIbanNet(_preserveCurrentRegistry);
     }
 
-    protected override void Configure(IServiceCollection services, Action<IIbanNetOptionsBuilder> configurer)
+    protected override void RegisterRegistryProvider(IServiceCollection services, IIbanRegistryProvider provider)
     {
-        services.AddIbanNet(configurer, _preserveCurrentRegistry);
+        services.AddSingleton(provider);
+    }
+
+    protected override void RegisterValidationRule(IServiceCollection services, IIbanValidationRule rule)
+    {
+        services.AddSingleton(rule);
     }
 
     protected override IServiceProvider CreateContainer(IServiceCollection services)
@@ -27,8 +34,8 @@ public class ServiceProviderDependencyInjectionFixture : DependencyInjectionFixt
         return services.BuildServiceProvider();
     }
 
-    protected override DependencyResolverAdapter CreateAdapter(IServiceProvider container)
+    protected override ServiceResolver CreateAdapter(IServiceProvider container)
     {
-        return new ServiceProviderDependencyResolverAdapter(container);
+        return new ServiceResolver(container.GetService);
     }
 }

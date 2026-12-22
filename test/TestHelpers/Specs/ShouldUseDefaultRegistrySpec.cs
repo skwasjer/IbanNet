@@ -12,11 +12,6 @@ public abstract class ShouldUseDefaultRegistrySpec : DiSpec
     {
     }
 
-    protected override void Given()
-    {
-        Fixture.Configure(_ => { });
-    }
-
     [Fact]
     public void Given_registry_is_not_configured_when_resolving_it_should_not_throw()
     {
@@ -29,7 +24,7 @@ public abstract class ShouldUseDefaultRegistrySpec : DiSpec
             .And.Subject
             .Should()
             .BeOfType<IbanValidator>()
-            .Which.Options.Registry.Should()
+            .Which.SupportedCountries.Should()
             .BeEquivalentTo(IbanRegistry.Default, opts => opts.WithStrictOrdering());
     }
 

@@ -1,15 +1,13 @@
 ﻿using IbanNet;
-using IbanNet.DependencyInjection;
 using IbanNet.Validation.Rules;
-using TestHelpers.FakeRules;
+using IbanNet.Validation.Results;
 using TestHelpers.Fixtures;
-using TestHelpers.FluentAssertions;
 
 namespace TestHelpers.Specs;
 
 public abstract class ConfiguredMultipleRulesSpec : DiSpec
 {
-    private Type _fakeRuleType = default!;
+    private readonly List<string> _executionOrder = [];
 
     protected ConfiguredMultipleRulesSpec(IDependencyInjectionFixture fixture) : base(fixture)
     {
@@ -17,33 +15,33 @@ public abstract class ConfiguredMultipleRulesSpec : DiSpec
 
     protected override void Given()
     {
-        IIbanValidationRule fakeRule = Substitute.For<IIbanValidationRule>();
-        _fakeRuleType = fakeRule.GetType();
-        Fixture.Configure(builder =>
-        {
-            IIbanNetOptionsBuilder returnedBuilder = builder
-                .WithRule(typeof(TestValidationRule))
-                .WithRule<AnotherTestValidationRule>()
-                .WithRule(() => fakeRule);
+        IIbanValidationRule firstRule = Substitute.For<IIbanValidationRule>();
+        firstRule.Validate(Arg.Any<ValidationRuleContext>())
+            .Returns(_ =>
+            {
+                _executionOrder.Add("first");
+                return ValidationRuleResult.Success;
+            });
+        Fixture.AddValidationRule(firstRule);
 
-            returnedBuilder.Should().BeSameAs(builder);
-        });
+        IIbanValidationRule secondRule = Substitute.For<IIbanValidationRule>();
+        secondRule.Validate(Arg.Any<ValidationRuleContext>())
+            .Returns(_ =>
+            {
+                _executionOrder.Add("second");
+                return ValidationRuleResult.Success;
+            });
+        Fixture.AddValidationRule(secondRule);
     }
 
     [Fact]
-    public void Given_two_rules_are_registered_when_resolving_options_it_should_have_rules_in_order()
+    public void When_validating_it_should_run_registered_rules_in_order_after_built_in_rules()
     {
-        // Assert
-        IIbanValidator? validator = Subject.GetService<IIbanValidator>();
-        var rules = validator.Should()
-            .BeOfType<IbanValidator>()
-            .Which.Options.Should()
-            .HaveRule<IIbanValidationRule>()
-            .And.HaveCount(3)
-            .And.Subject.ToList();
+        // Act
+        ValidationResult result = Subject.GetRequiredService<IIbanValidator>().Validate("NL91ABNA0417164300");
 
-        rules[0].Should().BeOfType<TestValidationRule>();
-        rules[1].Should().BeOfType<AnotherTestValidationRule>();
-        rules[2].Should().BeOfType(_fakeRuleType);
+        // Assert
+        result.IsValid.Should().BeTrue();
+        _executionOrder.Should().Equal("first", "second");
     }
 }

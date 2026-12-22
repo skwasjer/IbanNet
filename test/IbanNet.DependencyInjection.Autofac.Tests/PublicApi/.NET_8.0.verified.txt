@@ -5,7 +5,8 @@ namespace IbanNet.DependencyInjection.Autofac
 {
     public static class AutofacRegistrationExtensions
     {
-        public static Autofac.ContainerBuilder RegisterIbanNet(this Autofac.ContainerBuilder containerBuilder, bool preserveCurrentRegistry = false) { }
+        public static Autofac.ContainerBuilder RegisterIbanNet(this Autofac.ContainerBuilder containerBuilder) { }
+        public static Autofac.ContainerBuilder RegisterIbanNet(this Autofac.ContainerBuilder containerBuilder, bool preserveCurrentRegistry) { }
         [System.Obsolete("Use RegisterIbanNet(preserveCurrentRegistry) and register IIbanRegistryProvider a" +
             "nd IIbanValidationRule services instead. This overload will be removed in a futu" +
             "re major release.")]

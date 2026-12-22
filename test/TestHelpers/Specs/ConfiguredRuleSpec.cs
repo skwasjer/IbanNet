@@ -1,36 +1,34 @@
 ﻿using IbanNet;
-using IbanNet.DependencyInjection;
-using TestHelpers.FakeRules;
+using IbanNet.Validation.Results;
+using IbanNet.Validation.Rules;
 using TestHelpers.Fixtures;
-using TestHelpers.FluentAssertions;
 
 namespace TestHelpers.Specs;
 
 public abstract class ConfiguredRuleSpec : DiSpec
 {
+    private IIbanValidationRule _rule = default!;
     protected ConfiguredRuleSpec(IDependencyInjectionFixture fixture) : base(fixture)
     {
     }
 
     protected override void Given()
     {
-        Fixture.Configure(builder =>
-        {
-            IIbanNetOptionsBuilder returnedBuilder = builder.WithRule(typeof(TestValidationRule));
-
-            returnedBuilder.Should().BeSameAs(builder);
-        });
+        _rule = Substitute.For<IIbanValidationRule>();
+        _rule.Validate(Arg.Any<ValidationRuleContext>()).Returns(ValidationRuleResult.Success);
+        Fixture.AddValidationRule(_rule);
     }
 
     [Fact]
-    public void Given_rule_is_registered_when_resolving_options_it_should_have_rule()
+    public void When_validating_it_should_use_the_registered_rule()
     {
+        const string iban = "NL91ABNA0417164300";
+
+        // Act
+        ValidationResult result = Subject.GetRequiredService<IIbanValidator>().Validate(iban);
+
         // Assert
-        IIbanValidator? validator = Subject.GetService<IIbanValidator>();
-        validator.Should()
-            .BeOfType<IbanValidator>()
-            .Which.Options.Should()
-            .HaveRule<TestValidationRule>()
-            .And.HaveCount(1);
+        result.IsValid.Should().BeTrue();
+        _rule.Received(1).Validate(Arg.Is<ValidationRuleContext>(context => context.Value == iban));
     }
 }

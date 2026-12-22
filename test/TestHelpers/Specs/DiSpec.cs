@@ -1,10 +1,9 @@
-﻿using IbanNet.DependencyInjection;
-using TestHelpers.Fixtures;
+﻿using TestHelpers.Fixtures;
 
 namespace TestHelpers.Specs;
 
 [Collection(nameof(SetsCurrentRegistry))]
-public abstract class DiSpec : SyncSpec<DependencyResolverAdapter>
+public abstract class DiSpec : SyncSpec<ServiceResolver>
 {
     protected DiSpec(IDependencyInjectionFixture fixture)
     {
@@ -13,7 +12,11 @@ public abstract class DiSpec : SyncSpec<DependencyResolverAdapter>
 
     protected IDependencyInjectionFixture Fixture { get; }
 
-    protected override DependencyResolverAdapter CreateSubject()
+    protected override void Given()
+    {
+    }
+
+    protected override ServiceResolver CreateSubject()
     {
         return Fixture.Build();
     }

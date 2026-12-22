@@ -1,4 +1,6 @@
 ﻿using Autofac;
+using IbanNet.Registry;
+using IbanNet.Validation.Rules;
 using TestHelpers.Fixtures;
 
 namespace IbanNet.DependencyInjection.Autofac.Fixtures;
@@ -14,12 +16,19 @@ public class AutofacDependencyInjectionFixture : DependencyInjectionFixture<Cont
 
     protected override ContainerBuilder CreateContainerBuilder()
     {
-        return new();
+        var containerBuilder = new ContainerBuilder();
+        containerBuilder.RegisterIbanNet(_preserveCurrentRegistry);
+        return containerBuilder;
     }
 
-    protected override void Configure(ContainerBuilder containerBuilder, Action<IIbanNetOptionsBuilder> configurer)
+    protected override void RegisterRegistryProvider(ContainerBuilder containerBuilder, IIbanRegistryProvider provider)
     {
-        containerBuilder.RegisterIbanNet(configurer, _preserveCurrentRegistry);
+        containerBuilder.RegisterInstance(provider).As<IIbanRegistryProvider>();
+    }
+
+    protected override void RegisterValidationRule(ContainerBuilder containerBuilder, IIbanValidationRule rule)
+    {
+        containerBuilder.RegisterInstance(rule).As<IIbanValidationRule>();
     }
 
     protected override IComponentContext CreateContainer(ContainerBuilder containerBuilder)
@@ -27,8 +36,8 @@ public class AutofacDependencyInjectionFixture : DependencyInjectionFixture<Cont
         return containerBuilder.Build();
     }
 
-    protected override DependencyResolverAdapter CreateAdapter(IComponentContext container)
+    protected override ServiceResolver CreateAdapter(IComponentContext container)
     {
-        return new AutofacDependencyResolverAdapter(container);
+        return new ServiceResolver(container.ResolveOptional);
     }
 }

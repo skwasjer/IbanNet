@@ -31,13 +31,14 @@ public sealed class ServiceBasedRegistrationTests : IDisposable
     }
 
     [Fact]
-    public void When_legacy_and_service_providers_are_registered_it_should_merge_them_in_order()
+    public void When_multiple_providers_are_registered_it_should_use_registration_order()
     {
-        var legacyProvider = new TestRegistryProvider("XX");
-        var serviceProvider = new TestRegistryProvider("XX", "YY");
+        var firstProvider = new TestRegistryProvider("XX");
+        var secondProvider = new TestRegistryProvider("XX", "YY");
         var builder = new ContainerBuilder();
-        builder.RegisterIbanNet(options => options.UseRegistryProvider(legacyProvider));
-        builder.RegisterInstance(serviceProvider).As<IIbanRegistryProvider>();
+        builder.RegisterIbanNet();
+        builder.RegisterInstance(firstProvider).As<IIbanRegistryProvider>();
+        builder.RegisterInstance(secondProvider).As<IIbanRegistryProvider>();
         using IContainer container = builder.Build();
 
         // Act
@@ -46,18 +47,17 @@ public sealed class ServiceBasedRegistrationTests : IDisposable
         // Assert
         registry.TryGetValue("XX", out _).Should().BeTrue();
         registry.TryGetValue("YY", out _).Should().BeTrue();
-        registry["XX"].Should().BeSameAs(legacyProvider.Single());
-        registry.Providers.Should().ContainInOrder(legacyProvider, serviceProvider);
+        registry["XX"].Should().BeSameAs(firstProvider.Single());
+        registry.Providers.Should().ContainInOrder(firstProvider, secondProvider);
     }
 
     [Fact]
-    public void When_legacy_rules_and_duplicate_service_rules_are_registered_it_should_preserve_order_and_duplicates()
+    public void When_duplicate_service_rules_are_registered_it_should_preserve_order_and_duplicates()
     {
         var executionOrder = new List<string>();
-        IIbanValidationRule legacyRule = CreateRule(executionOrder, "legacy");
         IIbanValidationRule serviceRule = CreateRule(executionOrder, "service");
         var builder = new ContainerBuilder();
-        builder.RegisterIbanNet(options => options.WithRule(() => legacyRule));
+        builder.RegisterIbanNet();
         builder.RegisterInstance(serviceRule).As<IIbanValidationRule>();
         builder.RegisterInstance(serviceRule).As<IIbanValidationRule>();
         using IContainer container = builder.Build();
@@ -68,7 +68,7 @@ public sealed class ServiceBasedRegistrationTests : IDisposable
 
         // Assert
         result.IsValid.Should().BeTrue();
-        executionOrder.Should().Equal("legacy", "service", "service");
+        executionOrder.Should().Equal("service", "service");
     }
 
     [Fact]
@@ -124,41 +124,6 @@ public sealed class ServiceBasedRegistrationTests : IDisposable
         AssertConfigurationError(act, "directly registered IIbanRegistry cannot be combined");
     }
 
-    [Fact]
-    public void When_legacy_direct_registry_is_combined_with_provider_services_it_should_throw()
-    {
-        var builder = new ContainerBuilder();
-        builder.RegisterIbanNet(options => options.Configure(settings => settings.Registry = new IbanRegistry()));
-        builder.RegisterInstance<IIbanRegistryProvider>(CreateProvider("XX"));
-
-        // Act
-        Action act = () =>
-        {
-            using IContainer container = builder.Build();
-            container.Resolve<IIbanRegistry>();
-        };
-
-        // Assert
-        AssertConfigurationError(act, "directly configured IIbanRegistry cannot be combined");
-    }
-
-    [Fact]
-    public void When_legacy_default_registry_is_explicitly_configured_with_provider_services_it_should_throw()
-    {
-        var builder = new ContainerBuilder();
-        builder.RegisterIbanNet(options => options.Configure(settings => settings.Registry = IbanRegistry.Default));
-        builder.RegisterInstance<IIbanRegistryProvider>(CreateProvider("XX"));
-
-        // Act
-        Action act = () =>
-        {
-            using IContainer container = builder.Build();
-            container.Resolve<IIbanRegistry>();
-        };
-
-        // Assert
-        AssertConfigurationError(act, "directly configured IIbanRegistry cannot be combined");
-    }
 
     [Fact]
     public void When_multiple_direct_registries_are_registered_it_should_throw()

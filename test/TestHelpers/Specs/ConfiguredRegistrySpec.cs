@@ -1,6 +1,6 @@
 ﻿using IbanNet;
-using IbanNet.DependencyInjection;
-using IbanNet.Registry.Swift;
+using IbanNet.Registry;
+using TestHelpers;
 using TestHelpers.Fixtures;
 
 namespace TestHelpers.Specs;
@@ -14,29 +14,24 @@ public abstract class ConfiguredRegistrySpec : DiSpec
 
     protected override void Given()
     {
-        Fixture.Configure(builder =>
-        {
-            IIbanNetOptionsBuilder returnedBuilder = builder.UseRegistry(
-                new SwiftRegistryProvider().Where(c => c.TwoLetterISORegionName == "NL" || c.TwoLetterISORegionName == "GB")
-            );
-
-            returnedBuilder.Should().BeSameAs(builder);
-        });
+        Fixture.AddRegistryProvider(new TestRegistryProvider("XX", "YY"));
     }
 
     [Theory]
-    [InlineData("NL91ABNA0417164300")]
-    [InlineData("GB29NWBK60161331926819")]
-    public void When_validating_with_registered_country_it_should_pass(string validIban)
+    [InlineData("XX")]
+    [InlineData("YY")]
+    public void When_resolving_registered_country_it_should_be_available(string countryCode)
     {
-        IIbanValidator validator = Subject.GetRequiredService<IIbanValidator>();
-        validator.Validate(validIban).IsValid.Should().BeTrue();
+        IIbanRegistry registry = Subject.GetRequiredService<IIbanRegistry>();
+        registry[countryCode].TwoLetterISORegionName.Should().Be(countryCode);
     }
 
     [Fact]
-    public void When_validating_with_unregistered_country_it_should_fail()
+    public void When_resolving_unregistered_country_it_should_throw()
     {
-        IIbanValidator validator = Subject.GetRequiredService<IIbanValidator>();
-        validator.Validate("DE89370400440532013000").IsValid.Should().BeFalse();
+        IIbanRegistry registry = Subject.GetRequiredService<IIbanRegistry>();
+        Action act = () => _ = registry["DE"];
+
+        act.Should().Throw<KeyNotFoundException>();
     }
 }

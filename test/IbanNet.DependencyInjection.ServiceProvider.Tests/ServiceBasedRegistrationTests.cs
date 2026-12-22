@@ -30,12 +30,13 @@ public sealed class ServiceBasedRegistrationTests : IDisposable
     }
 
     [Fact]
-    public void When_legacy_and_service_providers_are_registered_it_should_merge_them_in_order()
+    public void When_multiple_providers_are_registered_it_should_use_registration_order()
     {
-        var legacyProvider = new TestRegistryProvider("XX");
-        var serviceProvider = new TestRegistryProvider("XX", "YY");
-        IServiceCollection services = new ServiceCollection().AddIbanNet(builder => builder.UseRegistryProvider(legacyProvider));
-        services.AddSingleton<IIbanRegistryProvider>(serviceProvider);
+        var firstProvider = new TestRegistryProvider("XX");
+        var secondProvider = new TestRegistryProvider("XX", "YY");
+        IServiceCollection services = new ServiceCollection().AddIbanNet();
+        services.AddSingleton<IIbanRegistryProvider>(firstProvider);
+        services.AddSingleton<IIbanRegistryProvider>(secondProvider);
         using var container = services.BuildServiceProvider();
 
         // Act
@@ -44,18 +45,16 @@ public sealed class ServiceBasedRegistrationTests : IDisposable
         // Assert
         registry.TryGetValue("XX", out _).Should().BeTrue();
         registry.TryGetValue("YY", out _).Should().BeTrue();
-        registry["XX"].Should().BeSameAs(legacyProvider.Single());
-        registry.Providers.Should().ContainInOrder(legacyProvider, serviceProvider);
+        registry["XX"].Should().BeSameAs(firstProvider.Single());
+        registry.Providers.Should().ContainInOrder(firstProvider, secondProvider);
     }
 
     [Fact]
-    public void When_legacy_rules_and_duplicate_service_rules_are_registered_it_should_preserve_order_and_duplicates()
+    public void When_duplicate_service_rules_are_registered_it_should_preserve_order_and_duplicates()
     {
         var executionOrder = new List<string>();
-        IIbanValidationRule legacyRule = CreateRule(executionOrder, "legacy");
         IIbanValidationRule serviceRule = CreateRule(executionOrder, "service");
-        IServiceCollection services = new ServiceCollection()
-            .AddIbanNet(builder => builder.WithRule(() => legacyRule));
+        IServiceCollection services = new ServiceCollection().AddIbanNet();
         services.AddSingleton(serviceRule);
         services.AddSingleton(serviceRule);
         using var serviceProvider = services.BuildServiceProvider();
@@ -66,7 +65,7 @@ public sealed class ServiceBasedRegistrationTests : IDisposable
 
         // Assert
         result.IsValid.Should().BeTrue();
-        executionOrder.Should().Equal("legacy", "service", "service");
+        executionOrder.Should().Equal("service", "service");
     }
 
     [Fact]
@@ -103,37 +102,6 @@ public sealed class ServiceBasedRegistrationTests : IDisposable
             .WithMessage("*directly registered IIbanRegistry cannot be combined*");
     }
 
-    [Fact]
-    public void When_legacy_direct_registry_is_combined_with_provider_services_it_should_throw()
-    {
-        IServiceCollection services = new ServiceCollection()
-            .AddIbanNet(builder => builder.Configure(options => options.Registry = new IbanRegistry()));
-        services.AddSingleton<IIbanRegistryProvider>(CreateProvider("XX"));
-        using var serviceProvider = services.BuildServiceProvider();
-
-        // Act
-        Action act = () => serviceProvider.GetRequiredService<IIbanRegistry>();
-
-        // Assert
-        act.Should().Throw<InvalidOperationException>()
-            .WithMessage("*directly configured IIbanRegistry cannot be combined*");
-    }
-
-    [Fact]
-    public void When_legacy_default_registry_is_explicitly_configured_with_provider_services_it_should_throw()
-    {
-        IServiceCollection services = new ServiceCollection()
-            .AddIbanNet(builder => builder.Configure(options => options.Registry = IbanRegistry.Default));
-        services.AddSingleton<IIbanRegistryProvider>(CreateProvider("XX"));
-        using var serviceProvider = services.BuildServiceProvider();
-
-        // Act
-        Action act = () => serviceProvider.GetRequiredService<IIbanRegistry>();
-
-        // Assert
-        act.Should().Throw<InvalidOperationException>()
-            .WithMessage("*directly configured IIbanRegistry cannot be combined*");
-    }
 
     [Fact]
     public void When_multiple_direct_registries_are_registered_before_add_iban_net_it_should_throw()

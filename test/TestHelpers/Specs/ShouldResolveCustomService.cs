@@ -13,10 +13,6 @@ public abstract class ShouldResolveCustomService : DiSpec
     {
     }
 
-    protected override void Given()
-    {
-        Fixture.Configure(_ => { });
-    }
 
     [Theory]
     [InlineData(typeof(IIbanRegistry))]
