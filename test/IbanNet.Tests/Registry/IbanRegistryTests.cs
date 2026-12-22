@@ -61,6 +61,43 @@ public class IbanRegistryTests
     }
 
     [Fact]
+    public void When_creating_registry_with_providers_it_should_snapshot_provider_enumerable()
+    {
+        var providers = new List<IIbanRegistryProvider>
+        {
+            new IbanRegistryListProvider([new IbanCountry("NL")])
+        };
+        var sut = new IbanRegistry(providers);
+        providers.Add(new IbanRegistryListProvider([new IbanCountry("XX")]));
+
+        // Act
+        int count = sut.Count;
+
+        // Assert
+        count.Should().Be(1);
+        sut.Providers.Should().ContainSingle();
+        sut.TryGetValue("XX", out _).Should().BeFalse();
+    }
+
+    [Fact]
+    public void When_creating_registry_with_duplicate_country_codes_it_should_use_first_provider()
+    {
+        var firstCountry = new IbanCountry("XX");
+        var secondCountry = new IbanCountry("XX");
+        var sut = new IbanRegistry(
+        [
+            new IbanRegistryListProvider([firstCountry]),
+            new IbanRegistryListProvider([secondCountry])
+        ]);
+
+        // Act
+        IbanCountry actual = sut["XX"];
+
+        // Assert
+        actual.Should().BeSameAs(firstCountry);
+    }
+
+    [Fact]
     public void Given_that_registry_has_been_hydrated_when_adding_another_provider_it_should_throw()
     {
         var sut = new IbanRegistry { Providers = { new SwiftRegistryProvider() } };
