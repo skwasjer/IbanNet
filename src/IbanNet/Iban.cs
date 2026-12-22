@@ -93,8 +93,7 @@ public sealed class Iban
                     .Select(p => new string(p.ToArray()))
             ),
             IbanFormat.Hidden => HiddenFormat,
-            // TODO: change to IbanFormatException in future major release.
-            _ => throw new ArgumentException(string.Format(CultureInfo.CurrentCulture, Resources.ArgumentException_The_format_0_is_invalid, format), nameof(format))
+            _ => throw new IbanFormatException(string.Format(CultureInfo.CurrentCulture, Resources.ArgumentException_The_format_0_is_invalid, format))
         };
     }
 

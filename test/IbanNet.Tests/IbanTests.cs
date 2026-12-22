@@ -86,9 +86,7 @@ public class IbanTests
             Action act = () => _iban.ToString(format);
 
             // Assert
-            act.Should()
-                .Throw<ArgumentException>("the provided format was invalid")
-                .WithParameterName(nameof(format));
+            act.Should().Throw<IbanFormatException>("the provided format was invalid");
         }
 
         [Theory]
