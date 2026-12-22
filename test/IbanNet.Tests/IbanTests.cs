@@ -1,4 +1,5 @@
-﻿using IbanNet.Registry;
+﻿using System.Globalization;
+using IbanNet.Registry;
 using IbanNet.Registry.Patterns;
 using IbanNet.Registry.Swift;
 using IbanNet.Validation.Results;
@@ -498,7 +499,108 @@ public class IbanTests
 
                 // Assert
                 parsed.Should().NotBeNull();
-                parsed!.Country.Should().BeSameAs(us);
+                parsed.Country.Should().BeSameAs(us);
+            }
+            finally
+            {
+                IbanRegistry.Current = previousRegistry;
+            }
+        }
+
+        [Fact]
+        public void ISpanParsable_should_parse_span_and_ignore_format_provider()
+        {
+            static T Parse<T>(ReadOnlySpan<char> value, IFormatProvider? provider) where T : ISpanParsable<T>
+            {
+                return T.Parse(value, provider);
+            }
+
+            // Act
+            Iban actual = Parse<Iban>("nl91 ABNA 0417 1643 00".AsSpan(), CultureInfo.GetCultureInfo("tr-TR"));
+
+            // Assert
+            actual.ToString().Should().Be("NL91ABNA0417164300");
+        }
+
+        [Fact]
+        public void Parse_should_parse_span_without_format_provider()
+        {
+            // Act
+            Iban actual = Iban.Parse("nl91 ABNA 0417 1643 00".AsSpan());
+
+            // Assert
+            actual.ToString().Should().Be("NL91ABNA0417164300");
+        }
+
+        [Fact]
+        public void TryParse_should_return_false_for_invalid_span_without_format_provider()
+        {
+            // Act
+            bool actual = Iban.TryParse(TestValues.InvalidIban.AsSpan(), out Iban? iban);
+
+            // Assert
+            actual.Should().BeFalse();
+            iban.Should().BeNull();
+        }
+
+        [Fact]
+        public void ISpanParsable_should_return_false_and_null_for_invalid_span()
+        {
+            static bool TryParse<T>(ReadOnlySpan<char> value, out T? parsed) where T : ISpanParsable<T>
+            {
+                return T.TryParse(value, null, out parsed);
+            }
+
+            // Act
+            bool actual = TryParse(TestValues.InvalidIban.AsSpan(), out Iban? iban);
+
+            // Assert
+            actual.Should().BeFalse();
+            iban.Should().BeNull();
+        }
+
+        [Fact]
+        public void ISpanParsable_should_throw_format_exception_for_invalid_span()
+        {
+            static T Parse<T>(ReadOnlySpan<char> value) where T : ISpanParsable<T>
+            {
+                return T.Parse(value, null);
+            }
+
+            // Act
+            Func<Iban> act = () => Parse<Iban>(TestValues.InvalidIban.AsSpan());
+
+            // Assert
+            act.Should().Throw<IbanFormatException>()
+                .Which.Result!.Value.AttemptedValue.Should().Be(TestValues.InvalidIban);
+        }
+
+        [Fact]
+        public void ISpanParsable_and_direct_span_parse_should_use_the_current_registry()
+        {
+            static bool TryParse<T>(ReadOnlySpan<char> value, out T? parsed) where T : ISpanParsable<T>
+            {
+                return T.TryParse(value, null, out parsed);
+            }
+
+            IIbanRegistry previousRegistry = IbanRegistry.Current;
+            try
+            {
+                IbanCountry us = TestValues.CreateUsCountry(tokens => new TestPattern(tokens));
+                var registry = new IbanRegistry([new IbanRegistryListProvider([us])]);
+                IbanRegistry.Current = registry;
+                string value = new IbanGenerator(registry, seed: 1).Generate("US").ToString();
+
+                // Act
+                bool parsed = TryParse(value.AsSpan(), out Iban? actual);
+                bool directlyParsed = Iban.TryParse(value.AsSpan(), out Iban? directlyParsedIban);
+
+                // Assert
+                parsed.Should().BeTrue();
+                actual!.Country.Should().BeSameAs(us);
+                directlyParsed.Should().BeTrue();
+                directlyParsedIban!.Country.Should().BeSameAs(us);
+                IbanRegistry.Default.TryGetValue("US", out _).Should().BeFalse();
             }
             finally
             {

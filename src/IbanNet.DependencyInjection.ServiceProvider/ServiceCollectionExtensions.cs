@@ -36,7 +36,11 @@ public static class ServiceCollectionExtensions
         }
 
         AddRegistryRegistration(services, preserveCurrentRegistry);
-        services.TryAddSingleton<IIbanParser>(s => new IbanParser(s.GetRequiredService<IIbanRegistry>()));
+        services.TryAddSingleton<IbanParser>();
+        services.TryAddSingleton<IIbanParser>(s => s.GetRequiredService<IbanParser>());
+#if USE_SPANS
+        services.TryAddSingleton<IIbanSpanParser>(s => s.GetRequiredService<IbanParser>());
+#endif
         services.TryAddSingleton<IIbanGenerator, IbanGenerator>();
         services.TryAddSingleton<IIbanValidator>(s => new IbanValidator(
             s.GetRequiredService<IIbanRegistry>(),

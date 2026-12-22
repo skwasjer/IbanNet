@@ -67,13 +67,18 @@ namespace IbanNet
         IbanNet.Iban Parse(string value);
         bool TryParse(string? value, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out IbanNet.Iban? iban);
     }
+    public interface IIbanSpanParser
+    {
+        IbanNet.Iban Parse(System.ReadOnlySpan<char> value);
+        bool TryParse(System.ReadOnlySpan<char> value, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out IbanNet.Iban? iban);
+    }
     public interface IIbanValidator
     {
         IbanNet.ValidationResult Validate(string? iban);
     }
     [System.ComponentModel.TypeConverter(typeof(IbanNet.TypeConverters.IbanTypeConverter))]
     [System.Text.Json.Serialization.JsonConverter(typeof(IbanNet.Json.IbanJsonConverter))]
-    public sealed class Iban : System.IEquatable<IbanNet.Iban>, System.IFormattable, System.IParsable<IbanNet.Iban>
+    public sealed class Iban : System.IEquatable<IbanNet.Iban>, System.IFormattable, System.IParsable<IbanNet.Iban>, System.ISpanParsable<IbanNet.Iban>
     {
         [System.Diagnostics.DebuggerBrowsable(System.Diagnostics.DebuggerBrowsableState.Never)]
         public const int MaxLength = 34;
@@ -87,7 +92,9 @@ namespace IbanNet
         public override string ToString() { }
         public string ToString(IbanNet.IbanFormat format) { }
         public string ToString(string? format) { }
+        public static IbanNet.Iban Parse(System.ReadOnlySpan<char> s) { }
         public static IbanNet.Iban Parse(string s) { }
+        public static bool TryParse(System.ReadOnlySpan<char> s, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out IbanNet.Iban? result) { }
         public static bool TryParse(string? s, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out IbanNet.Iban? result) { }
         public static bool operator !=(IbanNet.Iban left, IbanNet.Iban right) { }
         public static bool operator ==(IbanNet.Iban left, IbanNet.Iban right) { }
@@ -110,7 +117,7 @@ namespace IbanNet
         public IbanFormatException(string message, System.Exception? innerException) { }
         public IbanNet.ValidationResult? Result { get; }
     }
-    public sealed class IbanParser : IbanNet.IIbanParser
+    public sealed class IbanParser : IbanNet.IIbanParser, IbanNet.IIbanSpanParser
     {
         public IbanParser(IbanNet.Registry.IIbanRegistry registry) { }
         public IbanNet.Iban Parse(string value) { }

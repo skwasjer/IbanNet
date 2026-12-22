@@ -9,6 +9,9 @@ namespace IbanNet;
 /// Provides parsing of international bank account numbers into an <see cref="Iban" />.
 /// </summary>
 public sealed class IbanParser : IIbanParser
+#if USE_SPANS
+    , IIbanSpanParser
+#endif
 {
     private readonly IbanValidator _ibanValidator;
 
@@ -39,6 +42,34 @@ public sealed class IbanParser : IIbanParser
             return iban;
         }
 
+        return ThrowFormatException(value, validationResult, exceptionThrown);
+    }
+
+    /// <inheritdoc />
+    public bool TryParse(string? value, [NotNullWhen(true)] out Iban? iban)
+    {
+        return TryParse(value, out iban, out _, out _);
+    }
+
+#if USE_SPANS
+    Iban IIbanSpanParser.Parse(ReadOnlySpan<char> value)
+    {
+        if (TryParse(value, out Iban? iban, out ValidationResult validationResult, out Exception? exceptionThrown))
+        {
+            return iban;
+        }
+
+        return ThrowFormatException(value.ToString(), validationResult, exceptionThrown);
+    }
+
+    bool IIbanSpanParser.TryParse(ReadOnlySpan<char> value, [NotNullWhen(true)] out Iban? iban)
+    {
+        return TryParse(value, out iban, out _, out _);
+    }
+#endif
+
+    private static Iban ThrowFormatException(string value, ValidationResult validationResult, Exception? exceptionThrown)
+    {
         string errorMessage = validationResult.Error is null || string.IsNullOrEmpty(validationResult.Error.ErrorMessage)
             ? string.Format(CultureInfo.CurrentCulture, Resources.IbanFormatException_The_value_0_is_not_a_valid_IBAN, value)
             : validationResult.Error.ErrorMessage;
@@ -49,12 +80,6 @@ public sealed class IbanParser : IIbanParser
         }
 
         throw new IbanFormatException(errorMessage, validationResult);
-    }
-
-    /// <inheritdoc />
-    public bool TryParse(string? value, [NotNullWhen(true)] out Iban? iban)
-    {
-        return TryParse(value, out iban, out _, out _);
     }
 
     private bool TryParse(
