@@ -14,7 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Verify.Xunit" Version="30.18.0" />
+    <PackageReference Include="Verify.XunitV3" Version="30.18.0" />
     <!-- Prevent Verify/DiffEngine/EmptyFiles from creating excessive files in output folder, when we don't need them. -->
     <PackageReference Include="EmptyFiles" Version="8.17.1" ExcludeAssets="buildTransitive" />
   </ItemGroup>

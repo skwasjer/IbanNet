@@ -2,6 +2,8 @@
   <PropertyGroup>
     <LangVersion>latest</LangVersion>
     <DisableImplicitNuGetFallbackFolder>true</DisableImplicitNuGetFallbackFolder>
+    <!--Clear fallback folders, so the same worktree can be used on Windows and in WSL. Full restore/rebuild is required and sometimes, leaving VS open can cause issues. -->
+    <RestoreFallbackFolders>clear</RestoreFallbackFolders>
     <IsPackable>false</IsPackable>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

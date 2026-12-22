@@ -2,12 +2,12 @@
 
 public abstract class AsyncSpec<TSubject> : IAsyncLifetime
 {
-    Task IAsyncLifetime.InitializeAsync()
+    ValueTask IAsyncLifetime.InitializeAsync()
     {
         return InitializeAsync();
     }
 
-    protected virtual async Task InitializeAsync()
+    protected virtual async ValueTask InitializeAsync()
     {
         await GivenAsync();
         Subject = await CreateSubjectAsync();
@@ -15,14 +15,19 @@ public abstract class AsyncSpec<TSubject> : IAsyncLifetime
 
     protected TSubject Subject { get; private set; } = default!;
 
-    Task IAsyncLifetime.DisposeAsync()
+    async ValueTask IAsyncDisposable.DisposeAsync()
     {
-        return DisposeAsync();
+        await DisposeAsync();
+        GC.SuppressFinalize(this);
     }
 
-    protected virtual Task DisposeAsync()
+    protected virtual ValueTask DisposeAsync()
     {
-        return Task.CompletedTask;
+#if NETFRAMEWORK
+        return default;
+#else
+        return ValueTask.CompletedTask;
+#endif
     }
 
     protected abstract Task GivenAsync();

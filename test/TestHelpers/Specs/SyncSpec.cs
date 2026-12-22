@@ -2,7 +2,7 @@
 
 public abstract class SyncSpec<TSubject> : AsyncSpec<TSubject>
 {
-    protected sealed override Task InitializeAsync()
+    protected sealed override ValueTask InitializeAsync()
     {
         Initialize();
         return base.InitializeAsync();
@@ -23,7 +23,7 @@ public abstract class SyncSpec<TSubject> : AsyncSpec<TSubject>
         return Task.FromResult(CreateSubject());
     }
 
-    protected sealed override Task DisposeAsync()
+    protected sealed override ValueTask DisposeAsync()
     {
         Dispose();
         return base.DisposeAsync();

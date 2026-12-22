@@ -30,7 +30,7 @@ public class TestStartup
     }
 }
 
-public class AspNetWebHostFixture : WebHostFixture, IAsyncLifetime
+public sealed class AspNetWebHostFixture : WebHostFixture, IAsyncLifetime
 {
     protected override void Configure(IWebHostBuilder webHostBuilder)
     {
@@ -38,14 +38,14 @@ public class AspNetWebHostFixture : WebHostFixture, IAsyncLifetime
         base.Configure(webHostBuilder);
     }
 
-    Task IAsyncLifetime.InitializeAsync()
+    async ValueTask IAsyncLifetime.InitializeAsync()
     {
-        return StartAsync();
+        await StartAsync();
     }
 
-    Task IAsyncLifetime.DisposeAsync()
+    ValueTask IAsyncDisposable.DisposeAsync()
     {
-        return DisposeAsync().AsTask();
+        return DisposeAsync();
     }
 }
 #endif

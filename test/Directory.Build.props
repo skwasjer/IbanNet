@@ -1,11 +1,23 @@
 <Project>
 
+  <PropertyGroup>
+    <WarningsAsErrors>$(WarningsAsErrors);xUnit1051</WarningsAsErrors>
+  </PropertyGroup>
+
   <!-- Import parent configuration FIRST -->
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
   <PropertyGroup>
     <IsTestProject>false</IsTestProject>
     <IsTestProject Condition="$([System.String]::Copy('$(MSBuildProjectName)').EndsWith('Tests'))">true</IsTestProject>
+  </PropertyGroup>
+
+  <!-- Must be early enough for SDK evaluation -->
+  <PropertyGroup Condition="'$(IsTestProject)' == 'true'">
+    <OutputType>Exe</OutputType>
+
+    <!-- Enable MTP CLI experience, instead of xunit -->
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
   </PropertyGroup>
 
   <PropertyGroup>
