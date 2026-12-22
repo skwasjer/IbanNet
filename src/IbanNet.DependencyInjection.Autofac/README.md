@@ -2,31 +2,58 @@ Autofac IoC container integration for IbanNet; [IbanNet](https://github.com/skwa
 
 ## Available services
 
-This library registers the following services:
+`RegisterIbanNet()` registers `IIbanValidator`, `IIbanGenerator`, `IIbanParser`, and `IIbanRegistry`.
 
-- `IIbanValidator`
-- `IIbanGenerator`
-- `IIbanParser`
+## Registry providers
 
-## Example
-
-Register IbanNet services:
+Register providers directly with Autofac. They are combined in registration order; if providers define the same country code, the first provider wins. Register them before the registry is first resolved. Provider registrations may be added before or after `RegisterIbanNet()`:
 
 ```csharp
 container.RegisterIbanNet();
+container.RegisterType<CustomRegistryProvider>().As<IIbanRegistryProvider>();
 ```
 
-Or register IbanNet services with configuration:
+Register multiple providers in the order you want them combined:
 
 ```csharp
-container
-    .RegisterIbanNet(opts => opts
-        .UseRegistryProvider(new SwiftRegistryProvider())
-        .WithRule<MyCustomRule>()
-    );
+container.RegisterIbanNet();
+container.RegisterType<PreferredRegistryProvider>().As<IIbanRegistryProvider>();
+container.RegisterType<AdditionalRegistryProvider>().As<IIbanRegistryProvider>();
 ```
 
-By default, the configured registry is assigned to `IbanRegistry.Current` when resolved. For 6.x source compatibility, pass `preserveStaticValidator: true` to preserve the existing static configuration, including the legacy `Iban.Validator`.
+If both providers define the same country code, `PreferredRegistryProvider` takes precedence.
+
+The built-in providers are `SwiftRegistryProvider` and `WikipediaRegistryProvider`. If no direct registry or provider is configured, Swift is used as the fallback; explicitly registering any provider disables that fallback. Wikipedia is an optional add-on and does not conform to the official specification, so use it at your own risk. `PreferredRegistryProvider` and `AdditionalRegistryProvider` above are illustrative user-defined providers, not built-in IbanNet types.
+
+## Validation rules
+
+Register custom rules directly with Autofac. Built-in rules run first, followed by custom rules in registration order. Register rules before the validator is first resolved:
+
+```csharp
+container.RegisterIbanNet();
+container.RegisterType<CustomRule>().As<IIbanValidationRule>();
+```
+
+## Direct registry
+
+A directly registered `IIbanRegistry` is exclusive with provider registrations and any other configured direct registry; conflicting sources throw an `InvalidOperationException` when activated.
+
+Direct registries may be registered before or after `RegisterIbanNet()`; Autofac’s activation hook validates conflicts.[^current-registry]
+
+## Migrating from the obsolete builder
+
+The configure/builder overload remains operational but is obsolete. Move provider and rule configuration to service registrations:
+
+```csharp
+// Still supported during the compatibility period.
+container.RegisterIbanNet(options => options
+    .UseRegistryProvider(new CustomRegistryProvider())
+    .WithRule<CustomRule>());
+```
+
+Legacy provider configuration composes before container-registered providers, so the first-provider-wins behavior follows that combined order. Built-in rules run first, then legacy rules, then container-registered rules in registration order; explicitly supplied duplicates are retained. The options and builder APIs are planned for removal in vNext/7.0.
+
+[^current-registry]: By default, the active registry is assigned to `IbanRegistry.Current` when resolved, and the configured validator is assigned to `Iban.Validator` when resolved. Pass `preserveStaticValidator: true` to `RegisterIbanNet()` to preserve the existing static configuration.
 
 ## Other info
 

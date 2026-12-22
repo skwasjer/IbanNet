@@ -1,5 +1,7 @@
 ﻿using Autofac;
 
+#pragma warning disable CS0618
+
 namespace IbanNet.DependencyInjection.Autofac;
 
 internal class AutofacIbanNetOptionsBuilder : IIbanNetOptionsBuilder
@@ -22,3 +24,5 @@ internal class AutofacIbanNetOptionsBuilder : IIbanNetOptionsBuilder
         return this;
     }
 }
+
+#pragma warning restore CS0618

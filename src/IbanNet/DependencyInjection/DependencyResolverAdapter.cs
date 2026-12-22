@@ -3,6 +3,9 @@
 /// <summary>
 /// A base adapter for dependency injection implementations to implement.
 /// </summary>
+#pragma warning disable S1133 // Retained for compatibility on the 6.x branch until the legacy builder API is removed.
+[Obsolete("Register providers and rules as services; removed in v7.0.")]
+#pragma warning restore S1133
 public abstract class DependencyResolverAdapter
 {
     /// <summary>

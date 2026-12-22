@@ -50,6 +50,15 @@ public class IbanRegistry : IIbanRegistry
     {
     }
 
+    /// <summary>
+    /// Initializes a new instance of <see cref="IbanRegistry" /> using the specified registry providers.
+    /// </summary>
+    /// <param name="providers">The registry providers to use.</param>
+    public IbanRegistry(IEnumerable<IIbanRegistryProvider> providers)
+    {
+        Providers = providers?.ToList() ?? throw new ArgumentNullException(nameof(providers));
+    }
+
     internal IbanRegistry(Func<IbanCountry, bool> filter)
     {
         _filter = filter ?? throw new ArgumentNullException(nameof(filter));

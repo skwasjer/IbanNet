@@ -4,6 +4,8 @@
 [assembly: System.Runtime.Versioning.TargetFramework(".NETCoreApp,Version=v10.0", FrameworkDisplayName=".NET 10.0")]
 namespace IbanNet.DependencyInjection.ServiceProvider
 {
+    [System.Obsolete("Register IIbanRegistryProvider and IIbanValidationRule services instead. These ex" +
+        "tensions will be removed in a future major release.")]
     public static class IbanNetOptionsBuilderExtensions
     {
         public static IbanNet.DependencyInjection.IIbanNetOptionsBuilder Configure(this IbanNet.DependencyInjection.IIbanNetOptionsBuilder builder, System.Action<System.IServiceProvider, IbanNet.IbanValidatorOptions> configure) { }
@@ -13,8 +15,13 @@ namespace IbanNet.DependencyInjection.ServiceProvider
     public static class ServiceCollectionExtensions
     {
         public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddIbanNet(this Microsoft.Extensions.DependencyInjection.IServiceCollection services) { }
+        [System.Obsolete("Use AddIbanNet() and register IIbanRegistryProvider and IIbanValidationRule servi" +
+            "ces instead. This overload will be removed in a future major release.")]
         public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddIbanNet(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.Action<IbanNet.DependencyInjection.IIbanNetOptionsBuilder> configure) { }
         public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddIbanNet(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, bool preserveStaticValidator) { }
+        [System.Obsolete("Use AddIbanNet(preserveStaticValidator) and register IIbanRegistryProvider and II" +
+            "banValidationRule services instead. This overload will be removed in a future ma" +
+            "jor release.")]
         public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddIbanNet(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.Action<IbanNet.DependencyInjection.IIbanNetOptionsBuilder> configure, bool preserveStaticValidator) { }
     }
 }

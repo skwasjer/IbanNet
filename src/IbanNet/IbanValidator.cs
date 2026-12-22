@@ -5,6 +5,8 @@ using IbanNet.Validation;
 using IbanNet.Validation.Results;
 using IbanNet.Validation.Rules;
 
+#pragma warning disable CS0618
+
 namespace IbanNet;
 
 /// <summary>
@@ -51,6 +53,9 @@ public sealed class IbanValidator : IIbanValidator
     /// Initializes a new instance of the <see cref="IbanValidator" /> class with specified options.
     /// </summary>
     /// <param name="options">The validator options.</param>
+#pragma warning disable S1133 // Retained for compatibility until the options API is removed in vNext.
+    [Obsolete("Use IbanValidator(IIbanRegistry, IEnumerable<IIbanValidationRule>) or register IIbanRegistryProvider and IIbanValidationRule services instead. This constructor will be removed in a future major release.")]
+#pragma warning restore S1133
     public IbanValidator(IbanValidatorOptions options)
         : this(
             options ?? throw new ArgumentNullException(nameof(options)),
@@ -80,6 +85,7 @@ public sealed class IbanValidator : IIbanValidator
     /// Gets the validator options.
     /// </summary>
     /// <remarks>The instance members should not be set/modified after creating the <see cref="IbanValidator" />.</remarks>
+    [Obsolete("Configure the validator through its registry and rules constructor or register registry and rule services instead. This property will be removed in a future major release.")]
     public IbanValidatorOptions Options { get; }
 
     /// <summary>
@@ -131,3 +137,5 @@ public sealed class IbanValidator : IIbanValidator
         };
     }
 }
+
+#pragma warning restore CS0618

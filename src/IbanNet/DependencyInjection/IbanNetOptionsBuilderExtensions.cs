@@ -2,12 +2,15 @@
 using IbanNet.Registry;
 using IbanNet.Validation.Rules;
 
+#pragma warning disable CS0618
+
 namespace IbanNet.DependencyInjection;
 
 /// <summary>
 /// Extensions for <see cref="IIbanNetOptionsBuilder" />.
 /// </summary>
 [EditorBrowsable(EditorBrowsableState.Never)]
+[Obsolete("Register IIbanRegistryProvider and IIbanValidationRule services instead. These extensions will be removed in a future major release.")]
 public static class IbanNetOptionsBuilderExtensions
 {
     /// <summary>
@@ -54,6 +57,7 @@ public static class IbanNetOptionsBuilderExtensions
         }
 
         builder.Configure(options =>
+        {
             options.Registry = registry is IIbanRegistry ir
                 ? ir
                 : new IbanRegistry
@@ -62,8 +66,9 @@ public static class IbanNetOptionsBuilderExtensions
                     {
                         new IbanRegistryListProvider(registry)
                     }
-                }
-        );
+                };
+            options.RegistryUsesProviderSource = registry is not IIbanRegistry;
+        });
 
         return builder;
     }
@@ -91,9 +96,14 @@ public static class IbanNetOptionsBuilderExtensions
             throw new ArgumentException(Resources.One_or_more_providers_is_required, nameof(registryProviders));
         }
 
-        builder.UseRegistry(new IbanRegistry
+        var registry = new IbanRegistry
         {
             Providers = registryProviders
+        };
+        builder.Configure(options =>
+        {
+            options.Registry = registry;
+            options.RegistryUsesProviderSource = true;
         });
         return builder;
     }
@@ -163,3 +173,5 @@ public static class IbanNetOptionsBuilderExtensions
         );
     }
 }
+
+#pragma warning restore CS0618
