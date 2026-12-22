@@ -18,6 +18,12 @@ branches:
   main:
     regex: ^main$
     label: 'ci'
+  release:
+    regex: ^release/6\.x-backport$
+    label: ci
+    increment: Patch
+    prevent-increment:
+      when-current-commit-tagged: true
   pull-request:
     mode: ContinuousDelivery
     regex: ^(pull|pull\-requests|pr)[/-]
