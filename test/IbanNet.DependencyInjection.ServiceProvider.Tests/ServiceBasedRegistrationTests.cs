@@ -1,10 +1,10 @@
-﻿using IbanNet.Registry;
+﻿using System.Diagnostics.CodeAnalysis;
+using IbanNet.Registry;
 using IbanNet.Validation.Results;
 using IbanNet.Validation.Rules;
 using Microsoft.Extensions.DependencyInjection;
 using TestHelpers;
-
-#pragma warning disable CS0618 // The tests intentionally exercise the obsolete compatibility API.
+using MSServiceProvider = Microsoft.Extensions.DependencyInjection.ServiceProvider;
 
 namespace IbanNet.DependencyInjection.ServiceProvider;
 
@@ -14,11 +14,63 @@ public sealed class ServiceBasedRegistrationTests : IDisposable
     private readonly IIbanRegistry _initialCurrentRegistry = IbanRegistry.Current;
 
     [Fact]
+    public void When_no_providers_are_registered_it_should_use_the_default_registry()
+    {
+        IServiceCollection services = new ServiceCollection().AddIbanNet();
+        using MSServiceProvider serviceProvider = services.BuildServiceProvider();
+
+        // Act
+        IIbanRegistry registry = serviceProvider.GetRequiredService<IIbanRegistry>();
+
+        // Assert
+        registry.Should().BeEquivalentTo(IbanRegistry.Default, options => options.WithStrictOrdering());
+        serviceProvider.GetRequiredService<IIbanValidator>().Should()
+            .BeOfType<IbanValidator>().Which.SupportedCountries
+            .Should().BeEquivalentTo(IbanRegistry.Default, options => options.WithStrictOrdering());
+    }
+
+    [Theory]
+    [InlineData(typeof(IIbanRegistry))]
+    [InlineData(typeof(IIbanParser))]
+    [InlineData(typeof(IIbanValidator))]
+    [InlineData(typeof(IIbanGenerator))]
+    public void When_default_services_are_resolved_it_should_return_singletons(Type serviceType)
+    {
+        IServiceCollection services = new ServiceCollection().AddIbanNet();
+        using MSServiceProvider serviceProvider = services.BuildServiceProvider();
+
+        // Act
+        object firstService = serviceProvider.GetService(serviceType)!;
+
+        // Assert
+        serviceProvider.GetService(serviceType).Should().BeSameAs(firstService);
+    }
+
+    [Theory]
+    [InlineData(typeof(IIbanParser))]
+    [InlineData(typeof(IIbanValidator))]
+    [InlineData(typeof(IIbanGenerator))]
+    public void When_services_are_registered_before_add_iban_net_it_should_keep_custom_services(Type serviceType)
+    {
+        IServiceCollection services = new ServiceCollection();
+        object customService = Substitute.For([serviceType], []);
+        services.AddSingleton(serviceType, customService);
+        services.AddIbanNet();
+        using MSServiceProvider serviceProvider = services.BuildServiceProvider();
+
+        // Act
+        object actualService = serviceProvider.GetService(serviceType)!;
+
+        // Assert
+        actualService.Should().BeSameAs(customService);
+    }
+
+    [Fact]
     public void When_provider_is_registered_after_add_iban_net_it_should_use_only_registered_providers_and_set_current()
     {
         IServiceCollection services = new ServiceCollection().AddIbanNet();
         services.AddSingleton<IIbanRegistryProvider>(CreateProvider("XX"));
-        using var serviceProvider = services.BuildServiceProvider();
+        using MSServiceProvider serviceProvider = services.BuildServiceProvider();
 
         // Act
         IIbanRegistry registry = serviceProvider.GetRequiredService<IIbanRegistry>();
@@ -37,7 +89,7 @@ public sealed class ServiceBasedRegistrationTests : IDisposable
         IServiceCollection services = new ServiceCollection().AddIbanNet();
         services.AddSingleton<IIbanRegistryProvider>(firstProvider);
         services.AddSingleton<IIbanRegistryProvider>(secondProvider);
-        using var container = services.BuildServiceProvider();
+        using MSServiceProvider container = services.BuildServiceProvider();
 
         // Act
         IIbanRegistry registry = container.GetRequiredService<IIbanRegistry>();
@@ -53,11 +105,13 @@ public sealed class ServiceBasedRegistrationTests : IDisposable
     public void When_duplicate_service_rules_are_registered_it_should_preserve_order_and_duplicates()
     {
         var executionOrder = new List<string>();
-        IIbanValidationRule serviceRule = CreateRule(executionOrder, "service");
+        IIbanValidationRule firstServiceRule = CreateRule(executionOrder, "first");
+        IIbanValidationRule secondServiceRule = CreateRule(executionOrder, "second");
         IServiceCollection services = new ServiceCollection().AddIbanNet();
-        services.AddSingleton(serviceRule);
-        services.AddSingleton(serviceRule);
-        using var serviceProvider = services.BuildServiceProvider();
+        services.AddSingleton(firstServiceRule);
+        services.AddSingleton(secondServiceRule);
+        services.AddSingleton(firstServiceRule);
+        using MSServiceProvider serviceProvider = services.BuildServiceProvider();
         IIbanValidator validator = serviceProvider.GetRequiredService<IIbanValidator>();
 
         // Act
@@ -65,7 +119,7 @@ public sealed class ServiceBasedRegistrationTests : IDisposable
 
         // Assert
         result.IsValid.Should().BeTrue();
-        executionOrder.Should().Equal("service", "service");
+        executionOrder.Should().Equal("first", "second", "first");
     }
 
     [Fact]
@@ -75,7 +129,7 @@ public sealed class ServiceBasedRegistrationTests : IDisposable
         IServiceCollection services = new ServiceCollection();
         services.AddSingleton(registry);
         services.AddIbanNet();
-        using var serviceProvider = services.BuildServiceProvider();
+        using MSServiceProvider serviceProvider = services.BuildServiceProvider();
 
         // Act
         IIbanRegistry actual = serviceProvider.GetRequiredService<IIbanRegistry>();
@@ -86,13 +140,14 @@ public sealed class ServiceBasedRegistrationTests : IDisposable
     }
 
     [Fact]
+    [SuppressMessage("ReSharper", "AccessToDisposedClosure")]
     public void When_direct_registry_is_combined_with_provider_services_it_should_throw()
     {
         IServiceCollection services = new ServiceCollection();
         services.AddSingleton<IIbanRegistry>(new IbanRegistry());
         services.AddIbanNet();
         services.AddSingleton<IIbanRegistryProvider>(CreateProvider("XX"));
-        using var serviceProvider = services.BuildServiceProvider();
+        using MSServiceProvider serviceProvider = services.BuildServiceProvider();
 
         // Act
         Action act = () => serviceProvider.GetRequiredService<IIbanRegistry>();
@@ -104,13 +159,14 @@ public sealed class ServiceBasedRegistrationTests : IDisposable
 
 
     [Fact]
+    [SuppressMessage("ReSharper", "AccessToDisposedClosure")]
     public void When_multiple_direct_registries_are_registered_before_add_iban_net_it_should_throw()
     {
         IServiceCollection services = new ServiceCollection();
         services.AddSingleton<IIbanRegistry>(new IbanRegistry());
         services.AddSingleton<IIbanRegistry>(new IbanRegistry());
         services.AddIbanNet();
-        using var serviceProvider = services.BuildServiceProvider();
+        using MSServiceProvider serviceProvider = services.BuildServiceProvider();
 
         // Act
         Action act = () => serviceProvider.GetRequiredService<IIbanRegistry>();
@@ -128,7 +184,7 @@ public sealed class ServiceBasedRegistrationTests : IDisposable
         IbanRegistry.Current = previousRegistry;
         IServiceCollection services = new ServiceCollection().AddIbanNet();
         services.AddSingleton(customRegistry);
-        using var serviceProvider = services.BuildServiceProvider();
+        using MSServiceProvider serviceProvider = services.BuildServiceProvider();
 
         // Act
         IIbanRegistry actual = serviceProvider.GetRequiredService<IIbanRegistry>();
@@ -145,15 +201,32 @@ public sealed class ServiceBasedRegistrationTests : IDisposable
         IIbanRegistry customRegistry = new IbanRegistry();
         IbanRegistry.Current = previousRegistry;
         IServiceCollection services = new ServiceCollection();
-        services.AddSingleton<IIbanRegistry>(customRegistry);
+        services.AddSingleton(customRegistry);
         services.AddIbanNet(preserveCurrentRegistry: true);
-        using var serviceProvider = services.BuildServiceProvider();
+        using MSServiceProvider serviceProvider = services.BuildServiceProvider();
 
         // Act
         IIbanRegistry actual = serviceProvider.GetRequiredService<IIbanRegistry>();
 
         // Assert
         actual.Should().BeSameAs(customRegistry);
+        IbanRegistry.Current.Should().BeSameAs(previousRegistry);
+    }
+
+    [Fact]
+    public void When_current_registry_preservation_is_enabled_it_should_preserve_current_with_provider_services()
+    {
+        IIbanRegistry previousRegistry = new IbanRegistry();
+        IbanRegistry.Current = previousRegistry;
+        IServiceCollection services = new ServiceCollection().AddIbanNet(preserveCurrentRegistry: true);
+        services.AddSingleton<IIbanRegistryProvider>(CreateProvider("XX"));
+        using MSServiceProvider serviceProvider = services.BuildServiceProvider();
+
+        // Act
+        IIbanRegistry registry = serviceProvider.GetRequiredService<IIbanRegistry>();
+
+        // Assert
+        registry.TryGetValue("XX", out _).Should().BeTrue();
         IbanRegistry.Current.Should().BeSameAs(previousRegistry);
     }
 
@@ -179,5 +252,3 @@ public sealed class ServiceBasedRegistrationTests : IDisposable
         return rule;
     }
 }
-
-#pragma warning restore CS0618

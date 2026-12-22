@@ -5,8 +5,6 @@ using IbanNet.Validation.Results;
 using IbanNet.Validation.Rules;
 using NSubstitute.ExceptionExtensions;
 
-#pragma warning disable CS0618 // The tests intentionally exercise the obsolete compatibility API.
-
 namespace IbanNet;
 
 public class IbanValidatorTests
@@ -243,5 +241,3 @@ public class IbanValidatorTests
         }
     }
 }
-
-#pragma warning restore CS0618
