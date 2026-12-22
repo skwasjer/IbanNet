@@ -73,7 +73,9 @@ public static class ServiceCollectionExtensions
     /// <param name="configure">The options builder.</param>
     /// <param name="preserveCurrentRegistry"><see langword="true" /> to preserve <see cref="IbanRegistry.Current" />, or <see langword="false" /> to replace it with the configured registry.</param>
     /// <returns>The service collection extended with IbanNet services.</returns>
+#pragma warning disable S1133 // Retained for compatibility until the legacy builder API is removed in vNext.
     [Obsolete("Use AddIbanNet(preserveCurrentRegistry) and register IIbanRegistryProvider and IIbanValidationRule services instead. This overload will be removed in a future major release.")]
+#pragma warning restore S1133
     public static IServiceCollection AddIbanNet(this IServiceCollection services, Action<IIbanNetOptionsBuilder> configure, bool preserveCurrentRegistry)
     {
         if (configure is null)
@@ -120,7 +122,7 @@ public static class ServiceCollectionExtensions
             ));
         }
 
-        services.AddSingleton<RegistryRegistrationMarker>();
+        services.AddSingleton(RegistryRegistrationMarker.Instance);
     }
 
     private static IIbanRegistry CreateConfiguredRegistry(IServiceProvider serviceProvider, bool preserveCurrentRegistry)
@@ -206,6 +208,7 @@ public static class ServiceCollectionExtensions
 
     private sealed class RegistryRegistrationMarker
     {
+        public static RegistryRegistrationMarker Instance { get; } = new();
     }
 }
 

@@ -1,6 +1,8 @@
 ﻿using System.Reflection;
 using IbanNet.Registry;
 
+#pragma warning disable CS0618 // The tests intentionally exercise the obsolete compatibility API.
+
 namespace IbanNet;
 
 public class IbanValidatorOptionsTests
@@ -44,3 +46,5 @@ public class IbanValidatorOptionsTests
         builderExtensionsType.GetCustomAttribute<ObsoleteAttribute>().Should().NotBeNull();
     }
 }
+
+#pragma warning restore CS0618

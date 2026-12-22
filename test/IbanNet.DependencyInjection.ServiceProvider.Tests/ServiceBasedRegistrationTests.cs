@@ -4,10 +4,12 @@ using IbanNet.Validation.Rules;
 using Microsoft.Extensions.DependencyInjection;
 using TestHelpers;
 
+#pragma warning disable CS0618 // The tests intentionally exercise the obsolete compatibility API.
+
 namespace IbanNet.DependencyInjection.ServiceProvider;
 
 [Collection(nameof(SetsCurrentRegistry))]
-public class ServiceBasedRegistrationTests : IDisposable
+public sealed class ServiceBasedRegistrationTests : IDisposable
 {
     private readonly IIbanRegistry _initialCurrentRegistry = IbanRegistry.Current;
 
@@ -192,12 +194,12 @@ public class ServiceBasedRegistrationTests : IDisposable
         IbanRegistry.Current = _initialCurrentRegistry;
     }
 
-    private static IIbanRegistryProvider CreateProvider(string countryCode)
+    private static TestRegistryProvider CreateProvider(string countryCode)
     {
         return new TestRegistryProvider(countryCode);
     }
 
-    private static IIbanValidationRule CreateRule(ICollection<string> executionOrder, string name)
+    private static IIbanValidationRule CreateRule(List<string> executionOrder, string name)
     {
         IIbanValidationRule rule = Substitute.For<IIbanValidationRule>();
         rule.Validate(Arg.Any<ValidationRuleContext>())
@@ -209,3 +211,5 @@ public class ServiceBasedRegistrationTests : IDisposable
         return rule;
     }
 }
+
+#pragma warning restore CS0618

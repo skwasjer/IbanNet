@@ -10,7 +10,9 @@ namespace IbanNet.DependencyInjection.Autofac;
 /// Extensions for <see cref="IIbanNetOptionsBuilder" />.
 /// </summary>
 [EditorBrowsable(EditorBrowsableState.Never)]
+#pragma warning disable S1133 // Retained for compatibility until the legacy builder API is removed in vNext.
 [Obsolete("Register IIbanRegistryProvider and IIbanValidationRule services instead. These extensions will be removed in a future major release.")]
+#pragma warning restore S1133
 public static class IbanNetOptionsBuilderExtensions
 {
     /// <summary>

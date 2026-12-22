@@ -36,7 +36,9 @@ public static class AutofacRegistrationExtensions
     /// <param name="configure">The options builder.</param>
     /// <param name="preserveCurrentRegistry"><see langword="true" /> to preserve <see cref="IbanRegistry.Current" />, or <see langword="false" /> to replace it with the configured registry.</param>
     /// <returns>The container builder so that additional calls can be chained.</returns>
+#pragma warning disable S1133 // Retained for compatibility until the legacy builder API is removed in vNext.
     [Obsolete("Use RegisterIbanNet(preserveCurrentRegistry) and register IIbanRegistryProvider and IIbanValidationRule services instead. This overload will be removed in a future major release.")]
+#pragma warning restore S1133
     public static ContainerBuilder RegisterIbanNet(this ContainerBuilder containerBuilder, Action<IIbanNetOptionsBuilder> configure, bool preserveCurrentRegistry = false)
     {
         if (containerBuilder is null)

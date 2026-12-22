@@ -83,7 +83,7 @@ internal class IbanNetModule : Module
             .SingleInstance();
     }
 
-    protected override void AttachToComponentRegistration(IComponentRegistryBuilder componentRegistryBuilder, IComponentRegistration registration)
+    protected override void AttachToComponentRegistration(IComponentRegistryBuilder componentRegistry, IComponentRegistration registration)
     {
         if (!HasRegistryService(registration))
         {
