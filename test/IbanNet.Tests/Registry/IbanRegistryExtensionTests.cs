@@ -10,8 +10,7 @@ public static class IbanRegistryExtensionTests
 
         public ExcludingCountriesTests()
         {
-            _sourceRegistry = new IbanRegistry { Providers = { new SwiftRegistryProvider() } };
-            _sourceRegistry.Providers.IsReadOnly.Should().BeFalse();
+            _sourceRegistry = new IbanRegistry([new SwiftRegistryProvider()]);
         }
 
         [Fact]
@@ -47,35 +46,29 @@ public static class IbanRegistryExtensionTests
         }
 
         [Fact]
-        public void When_excluding_countries_the_resulting_registry_should_have_the_same_readonly_providers_as_the_source()
+        public void When_excluding_countries_the_resulting_registry_should_preserve_provider_order()
         {
             string[] countryCodes = ["NL", "BE"];
-            _sourceRegistry.Providers.IsReadOnly.Should().BeFalse("we have not accessed the providers yet");
-
             // Act
             IIbanRegistry registry = _sourceRegistry.ExcludingCountries(countryCodes);
 
             // Assert
             registry.Should().NotBeSameAs(_sourceRegistry);
-            registry.Providers.Should()
-                .HaveCount(_sourceRegistry.Providers.Count)
-                .And.AllSatisfy(p => registry.Providers.IndexOf(p).Should().Be(_sourceRegistry.Providers.IndexOf(p)), "the providers should be copied from the source registry and be in the same order");
-            registry.Providers.IsReadOnly.Should().BeTrue("the providers are a direct reference to the source registry and should not be modifiable");
+            registry.Providers.Should().Equal(_sourceRegistry.Providers);
         }
 
         [Fact]
-        public void Given_that_providers_from_the_source_registry_are_already_readonly_when_materializing_it_should_have_same_reference()
+        public void Given_that_source_registry_is_hydrated_when_excluding_countries_it_should_keep_provider_order()
         {
             string[] countryCodes = ["NL", "BE"];
             _ = _sourceRegistry.Count; // Materialize the source registry.
-            _sourceRegistry.Providers.IsReadOnly.Should().BeTrue();
 
             // Act
             IIbanRegistry registry = _sourceRegistry.ExcludingCountries(countryCodes);
 
             // Assert
             registry.Should().NotBeSameAs(_sourceRegistry);
-            registry.Providers.Should().BeSameAs(_sourceRegistry.Providers);
+            registry.Providers.Should().Equal(_sourceRegistry.Providers);
         }
 
         [Fact]
@@ -115,8 +108,7 @@ public static class IbanRegistryExtensionTests
 
         public IncludingCountriesTests()
         {
-            _sourceRegistry = new IbanRegistry { Providers = { new SwiftRegistryProvider() } };
-            _sourceRegistry.Providers.IsReadOnly.Should().BeFalse();
+            _sourceRegistry = new IbanRegistry([new SwiftRegistryProvider()]);
         }
 
         [Fact]
@@ -155,35 +147,29 @@ public static class IbanRegistryExtensionTests
         }
 
         [Fact]
-        public void When_including_countries_the_resulting_registry_should_have_the_same_readonly_providers_as_the_source()
+        public void When_including_countries_the_resulting_registry_should_preserve_provider_order()
         {
             string[] countryCodes = ["NL", "BE"];
-            _sourceRegistry.Providers.IsReadOnly.Should().BeFalse("we have not accessed the providers yet");
+            // Act
+            IIbanRegistry registry = _sourceRegistry.IncludingCountries(countryCodes);
+
+            // Assert
+            registry.Should().NotBeSameAs(_sourceRegistry);
+            registry.Providers.Should().Equal(_sourceRegistry.Providers);
+        }
+
+        [Fact]
+        public void Given_that_source_registry_is_hydrated_when_including_countries_it_should_keep_provider_order()
+        {
+            string[] countryCodes = ["NL", "BE"];
+            _ = _sourceRegistry.Count; // Materialize the source registry.
 
             // Act
             IIbanRegistry registry = _sourceRegistry.IncludingCountries(countryCodes);
 
             // Assert
             registry.Should().NotBeSameAs(_sourceRegistry);
-            registry.Providers.Should()
-                .HaveCount(_sourceRegistry.Providers.Count)
-                .And.AllSatisfy(p => registry.Providers.IndexOf(p).Should().Be(_sourceRegistry.Providers.IndexOf(p)), "the providers should be copied from the source registry and be in the same order");
-            registry.Providers.IsReadOnly.Should().BeTrue("the providers are a direct reference to the source registry and should not be modifiable");
-        }
-
-        [Fact]
-        public void Given_that_providers_from_the_source_registry_are_already_readonly_when_materializing_it_should_have_same_reference()
-        {
-            string[] countryCodes = ["NL", "BE"];
-            _ = _sourceRegistry.Count; // Materialize the source registry.
-            _sourceRegistry.Providers.IsReadOnly.Should().BeTrue();
-
-            // Act
-            IIbanRegistry registry = _sourceRegistry.ExcludingCountries(countryCodes);
-
-            // Assert
-            registry.Should().NotBeSameAs(_sourceRegistry);
-            registry.Providers.Should().BeSameAs(_sourceRegistry.Providers);
+            registry.Providers.Should().Equal(_sourceRegistry.Providers);
         }
 
         [Fact]

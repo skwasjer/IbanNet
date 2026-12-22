@@ -27,7 +27,7 @@ public class ValidatorPerProvider
     public sealed class Args(IIbanRegistryProvider provider)
     {
         public IIbanRegistryProvider Provider { get; } = provider;
-        public IbanValidator Validator { get; } = new(new IbanRegistry { Providers = { provider } });
+        public IbanValidator Validator { get; } = new(new IbanRegistry([provider]));
 
         public override string ToString()
         {

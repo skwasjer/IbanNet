@@ -455,10 +455,7 @@ public class IbanTests
             try
             {
                 IbanCountry us = TestValues.CreateUsCountry(tokens => new TestPattern(tokens));
-                var registry = new IbanRegistry
-                {
-                    Providers = { new IbanRegistryListProvider([us]) }
-                };
+                var registry = new IbanRegistry([new IbanRegistryListProvider([us])]);
                 IbanRegistry.Current = registry;
                 Iban expected = new IbanGenerator(registry, seed: 1).Generate("US");
 
@@ -492,10 +489,7 @@ public class IbanTests
             try
             {
                 IbanCountry us = TestValues.CreateUsCountry(tokens => new TestPattern(tokens));
-                var registry = new IbanRegistry
-                {
-                    Providers = { new IbanRegistryListProvider([us]) }
-                };
+                var registry = new IbanRegistry([new IbanRegistryListProvider([us])]);
                 IbanRegistry.Current = registry;
                 Iban expected = new IbanGenerator(registry, seed: 1).Generate("US");
 

@@ -204,10 +204,7 @@ public abstract class IbanTypeConverterTests
     protected static (IbanRegistry Registry, Iban Iban) CreateCustomRegistryAndIban()
     {
         IbanCountry country = TestValues.CreateUsCountry(tokens => new TestPattern(tokens));
-        var registry = new IbanRegistry
-        {
-            Providers = { new IbanRegistryListProvider([country]) }
-        };
+        var registry = new IbanRegistry([new IbanRegistryListProvider([country])]);
 
         return (registry, new IbanGenerator(registry, seed: 1).Generate("US"));
     }

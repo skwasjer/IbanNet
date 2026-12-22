@@ -10,9 +10,9 @@ public interface IIbanRegistry : IReadOnlyCollection<IbanCountry>
 #pragma warning restore CA1710 // Identifiers should have correct suffix
 {
     /// <summary>
-    /// Gets the registry providers.
+    /// Gets the registry providers as a read-only list.
     /// </summary>
-    IList<IIbanRegistryProvider> Providers { get; }
+    IReadOnlyList<IIbanRegistryProvider> Providers { get; }
 
     /// <summary>
     /// Tries to get the <see cref="IbanCountry" /> by <paramref name="twoLetterISORegionName" />.
