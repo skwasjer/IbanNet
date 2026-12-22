@@ -33,15 +33,20 @@ public sealed class IbanJsonConverter : JsonConverter<Iban>
     /// <inheritdoc />
     public override Iban? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
-        string? strValue = reader.GetString();
-        if (string.IsNullOrWhiteSpace(strValue))
+        if (reader.TokenType == JsonTokenType.Null)
         {
             return null;
         }
 
+        string? strValue = reader.GetString();
+        if (string.IsNullOrWhiteSpace(strValue))
+        {
+            throw new JsonException("An IBAN JSON string cannot be empty or whitespace-only.");
+        }
+
         if (!_ibanParser.TryParse(strValue, out Iban? iban))
         {
-            throw new JsonException();
+            throw new JsonException("The JSON string is not a valid IBAN.");
         }
 
         return iban;

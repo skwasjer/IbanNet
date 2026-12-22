@@ -99,6 +99,44 @@ public class IbanJsonConverterTests
     }
 
     [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData("\t")]
+    [InlineData("\r\n")]
+    public void Given_that_json_string_is_blank_when_deserializing_it_should_throw(string value)
+    {
+        var options = new JsonSerializerOptions();
+        options.Converters.Add(new IbanJsonConverter(new IbanParser(IbanRegistry.Default)));
+        string json = JsonSerializer.Serialize(value);
+
+        // Act
+        Action act = () => JsonSerializer.Deserialize<Iban>(json, options);
+
+        // Assert
+        act.Should()
+            .Throw<JsonException>()
+            .WithMessage("*empty or whitespace*");
+    }
+
+    [Fact]
+    public void Given_that_json_string_is_not_a_valid_iban_when_deserializing_it_should_throw_without_exposing_input()
+    {
+        const string invalidIban = "not-an-iban";
+        var options = new JsonSerializerOptions();
+        options.Converters.Add(new IbanJsonConverter(new IbanParser(IbanRegistry.Default)));
+        string json = JsonSerializer.Serialize(invalidIban);
+
+        // Act
+        Action act = () => JsonSerializer.Deserialize<Iban>(json, options);
+
+        // Assert
+        act.Should()
+            .Throw<JsonException>()
+            .WithMessage("*valid IBAN*")
+            .Which.Message.Should().NotContain(invalidIban);
+    }
+
+    [Theory]
     [MemberData(nameof(WriterNullArgTestCases))]
     public void Given_that_write_argument_is_null_when_writing_it_should_throw(Utf8JsonWriter writer, Iban value, string expectedParamName)
     {

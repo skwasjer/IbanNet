@@ -334,6 +334,7 @@ public class IbanTests
     }
 
 #if NET10_0_OR_GREATER
+    [Collection(nameof(SetsCurrentRegistry))]
     public class When_system_text_json_converting : IbanTests
     {
         [Theory]
@@ -353,8 +354,6 @@ public class IbanTests
         [Theory]
         [InlineData(TestValues.ValidIban, "\"" + TestValues.ValidIban + "\"")]
         [InlineData(null, "null")]  // JSON null.
-        [InlineData(null, "\"\"")]  // Empty string
-        [InlineData(null, "\" \"")] // String with whitespace
         public void Given_a_valid_jsonString_when_deserializing_it_should_return_expected_iban(string? expectedIban, string json)
         {
             // Act
@@ -362,6 +361,22 @@ public class IbanTests
 
             // Assert
             iban?.ToString().Should().Be(expectedIban);
+        }
+
+        [Theory]
+        [InlineData("\"\"")]
+        [InlineData("\" \"")]
+        [InlineData("\"\\t\"")]
+        [InlineData("\"\\r\\n\"")]
+        public void Given_that_json_iban_is_blank_when_deserializing_it_should_throw(string json)
+        {
+            // Act
+            Action act = () => System.Text.Json.JsonSerializer.Deserialize<Iban>(json);
+
+            // Assert
+            act.Should()
+                .Throw<System.Text.Json.JsonException>()
+                .WithMessage("*empty or whitespace*");
         }
 
         [Fact]
@@ -373,9 +388,11 @@ public class IbanTests
             Action act = () => System.Text.Json.JsonSerializer.Deserialize<Iban>(jsonStrWithInvalidIban);
 
             // Assert
-            act.Should()
+            System.Text.Json.JsonException exception = act.Should()
                 .Throw<System.Text.Json.JsonException>()
-                .WithMessage("The JSON value could not be converted to IbanNet.Iban*");
+                .WithMessage("*valid IBAN*")
+                .Which;
+            exception.Message.Should().NotContain(jsonStrWithInvalidIban);
         }
     }
 #endif
