@@ -87,7 +87,8 @@ jobs:
             ${{ runner.os }}-nuget-
 
       # Restore
-      - run: dotnet restore
+      - name: Restore
+        run: dotnet restore
 
       # Build
       - run: dotnet build --no-restore -c Release ${{ env.msbuild-version-args }}
@@ -129,17 +130,14 @@ jobs:
         with:
           name: build
 
+      # Restore
       - name: Restore
         run: dotnet restore
 
-      - name: Create native apphosts
-        run: dotnet msbuild . -t:CreateAppHosts -p:Configuration=Release
-        if: matrix.os != 'windows-latest'
-
       # Run all tests
-      - run: dotnet test --no-restore --no-build -c Release
+      - run: dotnet test --no-build -c Release -p:UseAppHost=false
         if: matrix.os == 'windows-latest'
-      - run: dotnet test --no-restore --no-build -c Release -- --filter-query "/[Category!=PublicApi]"
+      - run: dotnet test --no-build -c Release -p:UseAppHost=false -- --filter-query "/[Category!=PublicApi]"
         if: matrix.os != 'windows-latest'
 
   pack:
@@ -175,6 +173,7 @@ jobs:
         with:
           name: build
 
+      # Restore
       - name: Restore
         run: dotnet restore
          

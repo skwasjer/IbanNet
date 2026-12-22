@@ -48,6 +48,10 @@ jobs:
           persist-credentials: false
           allow-unsafe-pr-checkout: ${{ github.event.pull_request.head.repo.fork }}
 
+      # Restore
+      - name: Restore
+        run: dotnet restore
+
       - name: Install Sonar scanner
         run: dotnet tool install --global dotnet-sonarscanner
 
