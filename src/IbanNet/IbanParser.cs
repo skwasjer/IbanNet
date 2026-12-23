@@ -82,7 +82,7 @@ public sealed class IbanParser : IIbanParser
         exceptionThrown = null;
 
 #if USE_SPANS
-        string normalizedValue = InputNormalization.Normalize(value).ToString();
+        string normalizedValue = InputNormalization.Normalize(value);
 #else
         string? normalizedValue = InputNormalization.NormalizeOrNull(value);
 #endif

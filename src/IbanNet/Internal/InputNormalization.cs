@@ -13,10 +13,10 @@ internal static class InputNormalization
 #if USE_SPANS
     internal static string? NormalizeOrNull([NotNullIfNotNull(nameof(value))] string? value)
     {
-        return value is null ? null : Normalize(value.AsSpan()).ToString();
+        return value is null ? null : Normalize(value.AsSpan());
     }
 
-    internal static ReadOnlySpan<char> Normalize(ReadOnlySpan<char> value)
+    internal static string Normalize(ReadOnlySpan<char> value)
     {
 #else
     internal static string? NormalizeOrNull([NotNullIfNotNull(nameof(value))] string? value)
@@ -63,8 +63,8 @@ internal static class InputNormalization
 
 #if USE_SPANS
             return hasModified
-                ? buffer[..pos]
-                : value; // Unmodified
+                ? buffer[..pos].ToString()
+                : value.ToString(); // Unmodified
         }
         finally
         {

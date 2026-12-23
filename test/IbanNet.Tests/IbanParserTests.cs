@@ -138,6 +138,20 @@ public class IbanParserTests
         }
 
         [Fact]
+        public void Given_valid_iban_with_long_whitespace_padding_when_parsing_it_should_succeed()
+        {
+            const string expectedNormalizedIban = "NL91ABNA0417164300";
+            string padding = new(' ', Iban.MaxLength * 2);
+            string iban = padding + "nl91 abna 0417 1643 00" + padding;
+
+            // Act
+            Iban actual = _sut.Parse(iban);
+
+            // Assert
+            actual.ToString().Should().Be(expectedNormalizedIban);
+        }
+
+        [Fact]
         public void With_valid_value_should_return_iban()
         {
             Iban? iban = null;
